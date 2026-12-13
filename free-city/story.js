@@ -73,8 +73,9 @@ const broadcasts=[
 ];
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toastEl.classList.remove('show'),4300)}
 function updateHUD(){const t=level(),s=score();if(!B.snapshot().ready){marker.style.display='none';status.style.display='none';reportBtn.style.display='none';return}
- status.style.display='block';status.innerHTML='<b>● CITY REPORT</b> · '+esc(lines[t])+'<div>INCIDENTS '+city.events.length+' · INSTABILITY '+s+'%</div>';
- reportBtn.style.display=person.visits.length>=2?'block':'none';
+ status.style.display='block';status.innerHTML='<b>● MUNICIPAL NOTICE</b> · '+esc(lines[t]);
+ // Internal city incidents still synchronize, but the player sees no progress or awakening score.
+ reportBtn.style.display='none';
  document.body.classList.toggle('nd-strange',t>0);document.body.classList.toggle('nd-very-strange',t>=2);
  if(t>lastSeenLevel){toast(broadcasts[t]);lastSeenLevel=t} else lastSeenLevel=t;
 }
@@ -100,7 +101,8 @@ function renderModal(){const z=ZONES.find(x=>x.id===active);if(active==='report'
  '<p class="nd-intro">'+esc(z.welcome)+'</p><div class="nd-panel" aria-live="polite"><p>'+esc(f)+'</p></div>'+
  '<div class="nd-subtitle">LOOK CLOSER</div><div class="nd-actions">'+z.clues.map(c=>'<button class="nd-btn" type="button" data-story="inspect" data-id="'+esc(c[0])+'">'+(person.clues.includes(z.id+'/'+c[0])?'✓ ':'＋ ')+esc(c[1])+'</button>').join('')+'</div>'+
  '<div class="nd-subtitle">WHAT DO YOU DO?</div><div class="nd-actions">'+z.choices.map((c,i)=>'<button type="button" class="nd-btn '+(i===2?'primary':'')+'" data-story="choose" data-id="'+i+'" '+(done?'disabled':'')+'>'+esc(c[0])+'</button>').join('')+'</div>'+
- '<div class="nd-foot"><span>'+(done?'DECISION RECORDED. YOU MAY STILL INVESTIGATE.':'ONE OFFICIAL DECISION PER LOCATION.')+'</span><span>VISITED '+person.visits.length+'/4</span></div>';
+ '<div class="nd-subtitle">EXPLORE IN PERSON</div><div class="nd-actions"><button class="nd-btn primary" type="button" data-story="enter-life">STEP INSIDE THIS PLACE ↗</button></div>'+
+ '<div class="nd-foot"><span>'+(done?'DECISION RECORDED. YOU MAY STILL INVESTIGATE.':'ONE OFFICIAL DECISION PER LOCATION.')+'</span></div>';
 }
 function renderReport(){const s=score(),q=person.asked,unusual=Object.values(person.choices).filter(x=>x!=='routine').length;
  const type=q>=2&&unusual>=2?'THE UNWRITTEN CHOICE':unusual>=2||s>=55?'SYSTEM ERROR: NOTHING HAPPENED':'A PERFECTLY NORMAL DAY';
@@ -115,6 +117,7 @@ function renderReport(){const s=score(),q=person.asked,unusual=Object.values(per
 modal.addEventListener('click',e=>{if(e.target===modal){close();return}const b=e.target.closest('[data-story]');if(!b)return;const action=b.dataset.story,id=b.dataset.id;
  if(action==='close'){close();return}
  if(action==='restart'){person=freshPerson();savePerson();close();return}
+ if(action==='enter-life'){const zone=active;close();window.FreeCityLife?.openAt(zone);return}
  if(action==='reset-city'){if(cloudRef){toast('Online city incidents cannot be reset from a player browser.');return}if(!confirm('Clear shared incidents for all tabs in this browser?'))return;city={version:1,epoch:Math.max(Date.now(),city.epoch+1),events:[]};publish();renderModal();return}
  const z=ZONES.find(v=>v.id===active);if(!z)return;
  if(action==='inspect'){const c=z.clues.find(v=>v[0]===id);if(!c)return;if(!person.clues.includes(z.id+'/'+c[0]))person.clues.push(z.id+'/'+c[0]);person.feedback=c[2];savePerson();renderModal()}

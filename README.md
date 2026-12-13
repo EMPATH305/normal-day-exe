@@ -1,57 +1,47 @@
-# NORMAL DAY.exe
+# REAL CITY — one shared world, two viewpoints
 
-**A perfectly normal day. Probably.**
+**Your life. Your choice.** An original interactive classroom game about routine, independent thought, the illusion of choice, and a city that is friendlier than it ought to be.
 
-An original, absurdist browser-based exploration game inspired by the themes of *Free Guy* (2021). Made for a three-person Fantasy Vibe Coding Gallery presentation. Not affiliated with the film.
+**Play:** https://empath305.github.io/normal-day-exe/
 
-## Play
+The website now opens **one unified game** at `/free-city/`. It combines:
 
-Open [index.html](./index.html) locally in your browser. No build step, sign-in, dependencies, or backend are required.
+- A collaborative top-down pixel city with avatars, roaming NPCs, vehicles, emotes and live Firebase Realtime Database multiplayer.
+- An in-game **first-person daily-life layer** launched immediately after creating your avatar, accessible again via **MY LIFE** in the city HUD.
+- Six repeating life chapters (residence, breakfast, university class, convenience store, food-service shift, evening), plus THE OTHER SIDE, campus and a place to rest.
+- Physical hidden actions: erase a prewritten breakfast order, tear textbook pages, use a fictional spatial portal, wash a job title from a badge, and examine the recursive REAL CITY computer.
+- Narrative discoveries saved on your device; once authenticated, key events enter the same shared Firebase city incident feed.
 
-### Publishing with GitHub Pages
+## How to play
 
-In this repository, open **Settings → Pages → Build and deployment**.
+1. Visit the single link above. Make an avatar and select **ENTER FREE CITY**.
+2. The day begins in first person in your residence. Examine people and objects; use **CONTINUE THE DAY** or deliberately depart from the routine.
+3. Select **← RETURN TO THE CITY** to rejoin the pixel multiplayer city. Other players remain connected while you are inside your daily-life scenes.
+4. Use **MY LIFE** to resume your personal story; when approaching the city café, bank, park or beach, press **E / INTERACT** and **STEP INSIDE THIS PLACE** to enter its first-person counterpart.
+5. Completing a new significant hidden interaction contributes a shared municipal incident; it does not reveal a visible awakening meter or automatically tell you how to solve scenes.
+6. Daily notes, discoveries, choices and date persist through reloads in localStorage. Every new day repeats the scheduled itinerary until you choose otherwise.
 
-- Source: **Deploy from a branch**
-- Branch: **main**
-- Folder: **/(root)**
-- Click **Save**.
+## GitHub structure
 
-After GitHub Pages confirms the site is published, the expected play URL is:
+- `free-city/index.html` — **the** game: avatar, pixel city and Firebase.
+- `free-city/life/` — first-person scenes, art and interactive narrative **embedded inside** the game.
+- `free-city/life-bridge.js` and `life-bridge.css` — avatar ↔ first person, persistence, shared incident bridge.
+- `free-city/story.js` — absurdist interactions at city venues.
+- `free-city/firebase-config.js` and `firebase.database.rules.json` — authenticated three-person test.
+- `real-city/legacy.html` and `archive/normal-day-original.html` — historical standalones kept for recovery; neither is part of the new public experience.
+- `/real-city/` and root `/` both redirect to `/free-city/`.
 
-**https://empath305.github.io/normal-day-exe/**
+## Firebase and security
 
-The link above is an expected URL, *not confirmation that GitHub Pages is already enabled*.
+The game uses Firebase Anonymous Authentication, Realtime Database, `onDisconnect` presence and a common room. See [free-city/FIREBASE_SETUP.md](free-city/FIREBASE_SETUP.md).
 
-## Gameplay
+- Visible presence and player movement are shared across devices.
+- Key first-person discoveries contribute events to the shared city, but the first-person scene is **not** an avatar-synchronized 3D MMO.
+- The apparent 30-player cap is advisory. For public use, plan abuse protection, server-side capacity and App Check.
+- Do not commit service-account secrets.
 
-- Explore four locations in any order: **café**, **office**, **park**, and **bank**.
-- Investigate strange objects and environmental clues.
-- Decide how to react to the absurdity: comply, deviate, or ask uncomfortable questions.
-- After visiting at least two locations, file an official report.
-- Unlock different endings based on what you noticed and how you behaved.
-- Return to the city or restart to discover more.
+## QA
 
-**Design rule:** Never announce that the player is an NPC at the beginning. Let the world feel normal until the player notices that it is not.
+The source has automated JavaScript syntax and integration checks through GitHub Actions. Real-device testing of iframe transitions, touch gestures and three-player concurrent narrative events is still required.
 
-## Team roles
-
-| Role | Responsibility |
-| --- | --- |
-| Technical integration | Game logic, interaction, responsiveness, deployment |
-| Narrative design | Strange dialogue, discoveries, branching choices and reflections |
-| UX / visual design | World atmosphere, objects, interface, user testing |
-
-Target playthrough: **3–5 minutes**, suitable for a **15-minute English gallery presentation**.
-
-## Project status
-
-**v0.2 prototype** — available in `index.html`. The GitHub source file has been uploaded; browser acceptance testing and the public Pages deployment still need verification.
-
-## Attribution
-
-Original classroom work inspired by the themes of *Free Guy* (2021). This project does not use official film stills, character assets, or soundtrack.
-
-## Repository policy
-
-This repository is the dedicated home for NORMAL DAY.exe. The earlier EMPATH repository is separate and should not be changed as part of future development.
+Original story/artwork inspired by themes in *Free Guy*, *The Truman Show* and *Bolt*, without copying protected film assets or music.
