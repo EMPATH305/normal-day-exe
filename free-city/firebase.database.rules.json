@@ -32,7 +32,7 @@
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2048"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1408"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3072"
               },
               "d": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
@@ -54,6 +54,42 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "fe": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+              },
+              "pa": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1 && newData.val() % 1 === 0"
+              },
+              "em": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 === 0"
+              },
+              "es": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 === 0"
+              },
+              "ph": {
+                ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 7 && newData.val() % 1 === 0"
+              },
+              "ps": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 === 0"
+              },
+              "pu": {
+                ".validate": "newData.hasChildren(['to','dx','dy','n'])",
+                "to": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 36 && newData.val().matches(/^[a-z0-9-]+$/)"
+                },
+                "dx": {
+                  ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+                },
+                "dy": {
+                  ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+                },
+                "n": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 === 0"
+                },
+                "$other": {
+                  ".validate": false
+                }
               }
             }
           },
