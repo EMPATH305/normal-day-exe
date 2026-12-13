@@ -17,6 +17,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="life-bridge.css">
 </head>
 <body>
 
@@ -79,7 +80,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 <div id="hud" class="hud" hidden>
   <div class="pill"><b>FREE CITY</b><span id="dot" class="dot"></span><span id="cnt">SOLO MODE</span></div>
-  <div class="tools"><button id="snd" class="hb" aria-expanded="false" aria-controls="sp">SOUND</button></div>
+  <div class="tools"><button id="lifeOpen" type="button" class="hb" aria-label="Open your daily life">▣ MY LIFE</button><button id="snd" class="hb" aria-expanded="false" aria-controls="sp">SOUND</button></div>
 </div>
 <style>
 .sp{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:10px;z-index:8;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
@@ -746,6 +747,7 @@ $('go').addEventListener('click',()=>{
   const hint=$('hint');hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap or hold to walk; approach the glowing markers':'WASD / arrows or tap to move. Approach glowing markers and press E.';
   hint.hidden=false;hint.style.opacity=1;setTimeout(()=>{hint.style.opacity=0},7000);
   hud();
+  window.dispatchEvent(new Event('freecity:entered'));
 });
 const DEMO={me:()=>SFX.crash(.8),car:()=>SFX.horn(1),pig:()=>SFX.coo(1),amb:()=>SFX.bird(1),ui:()=>SFX.click(),master:()=>SFX.enter()};
 function syncVol(){for(const k in VDEF){$('v-'+k).value=VOL[k];$('o-'+k).textContent=VOL[k]+'%'}$('v-mute').checked=muted}
@@ -1099,6 +1101,14 @@ function loop(now){
 requestAnimationFrame(loop);
 }
 </script>
+<section id="lifeOverlay" role="dialog" aria-modal="true" aria-label="REAL CITY — daily life" hidden>
+  <div class="life-framebar">
+    <div><div class="life-brand">◈ REAL CITY <span class="life-tag">· A DAY IN YOUR SHARED CITY</span></div></div>
+    <button id="lifeClose" type="button">← RETURN TO THE CITY</button>
+  </div>
+  <iframe id="lifeFrame" title="First-person daily life inside Free City" src="about:blank" loading="lazy"></iframe>
+</section>
 <script src="story.js"></script>
+<script src="life-bridge.js"></script>
 </body>
 </html>
