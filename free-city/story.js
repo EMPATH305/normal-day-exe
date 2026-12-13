@@ -72,7 +72,12 @@ const broadcasts=[
  'OFFICIAL ANNOUNCEMENT: NOTHING HAS CHANGED. YOU SAW NOTHING.'
 ];
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toastEl.classList.remove('show'),4300)}
-function updateHUD(){const t=level(),s=score();if(!B.snapshot().ready){marker.style.display='none';status.style.display='none';reportBtn.style.display='none';return}
+function updateHUD(){
+ if(window.RealCityWorld?.enabled){
+   // Retain Firebase incident subscriptions but hide the old map's score/quests.
+   marker.style.display='none';status.style.display='none';reportBtn.style.display='none';return;
+ }
+ const t=level(),s=score();if(!B.snapshot().ready){marker.style.display='none';status.style.display='none';reportBtn.style.display='none';return}
  status.style.display='block';status.innerHTML='<b>● MUNICIPAL NOTICE</b> · '+esc(lines[t]);
  // Internal city incidents still synchronize, but the player sees no progress or awakening score.
  reportBtn.style.display='none';
@@ -125,9 +130,15 @@ modal.addEventListener('click',e=>{if(e.target===modal){close();return}const b=e
 });
 marker.addEventListener('click',()=>{if(near&&!active)openZone(near.id)});
 reportBtn.addEventListener('click',()=>{if(person.visits.length<2)return;active='report';focusBefore=document.activeElement;B.pause(true);modal.hidden=false;renderModal();setTimeout(()=>modal.querySelector('.nd-close')?.focus(),0)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close()}else if(e.code==='KeyE'&&!active&&near&&B.snapshot().ready){e.preventDefault();openZone(near.id)}});
-window.NormalDayStory={draw(ctx,t){if(!B.snapshot().ready)return;for(const z of ZONES){const r=9+Math.sin(t*3)*2;ctx.save();ctx.translate(z.x,z.y-28);ctx.fillStyle='rgba(255,255,255,.8)';ctx.strokeStyle='#1d2433';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f1c45e';ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,0);ctx.lineTo(0,r);ctx.lineTo(-r,0);ctx.closePath();ctx.fill();ctx.restore()}}};
-function tick(){if(!active){const p=B.snapshot();let closest=null,dist=Infinity;if(p.ready){for(const z of ZONES){const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<112&&d<dist){closest=z;dist=d}}}near=closest;marker.style.display=near?'block':'none';if(near)marker.textContent='✦ INTERACT · '+near.title+' [E]';}
+addEventListener('keydown',e=>{if(window.RealCityWorld?.enabled)return;if(e.key==='Escape'&&active){e.preventDefault();close()}else if(e.code==='KeyE'&&!active&&near&&B.snapshot().ready){e.preventDefault();openZone(near.id)}});
+window.NormalDayStory={draw(ctx,t){if(window.RealCityWorld?.enabled||!B.snapshot().ready)return;for(const z of ZONES){const r=9+Math.sin(t*3)*2;ctx.save();ctx.translate(z.x,z.y-28);ctx.fillStyle='rgba(255,255,255,.8)';ctx.strokeStyle='#1d2433';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f1c45e';ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,0);ctx.lineTo(0,r);ctx.lineTo(-r,0);ctx.closePath();ctx.fill();ctx.restore()}}};
+function tick(){
+ if(window.RealCityWorld?.enabled){
+  marker.style.display='none';status.style.display='none';reportBtn.style.display='none';
+  if(++frame%40===0)updateHUD();
+  requestAnimationFrame(tick);return;
+ }
+ if(!active){const p=B.snapshot();let closest=null,dist=Infinity;if(p.ready){for(const z of ZONES){const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<112&&d<dist){closest=z;dist=d}}}near=closest;marker.style.display=near?'block':'none';if(near)marker.textContent='✦ INTERACT · '+near.title+' [E]';}
  if(++frame%12===0)updateHUD();requestAnimationFrame(tick)}
 connectOnlineIncidents();updateHUD();tick();
 })();
