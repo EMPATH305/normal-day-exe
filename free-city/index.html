@@ -588,9 +588,11 @@ const validP=s=>s&&typeof s.uid==='string'&&Array.isArray(s.lk)&&s.lk.length===3
 function hud(){
   const n=R.size+(inWorld?1:0);
   $('dot').classList.toggle('on',connected);
-  $('cnt').textContent=!configured?'SOLO MODE':netError?'NETWORK ERROR':connected?'ONLINE '+n+' / '+CAP:'CONNECTING…';
+  $('cnt').textContent=!configured?'SOLO MODE':netError?(isRulesDenied(netError)?'NETWORK ERROR · RULES':'NETWORK ERROR'):connected?'ONLINE '+n+' / '+CAP:'CONNECTING…';
+  $('cnt').title=netError||'';
   if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=!configured?'Firebase not configured — solo play available':netError?'Firebase: '+netError:connected?'CONNECTED · '+R.size+' other citizens in this room':'Connecting to Free City…';
 }
+function isRulesDenied(e){return /permission[-_ ]denied/i.test(String(e?.code||e?.message||e||''))}
 function failNet(e){
   netError=(e&&e.code)||((e&&e.message)||String(e)).slice(0,110);
   connected=false;online.connected=false;hud();console.error('Free City multiplayer:',e);
@@ -603,7 +605,14 @@ function sendPresence(ms,force=false){
   const p=presenceCompatibilityMode?basic:extended,key=JSON.stringify(p);
   if(!force&&key===lastKey&&ms-lastSent<5000)return;
   lastKey=key;lastSent=ms;
-  net.me.set({...p,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{lastKey='';failNet(e)});
+  net.me.set({...p,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{
+    lastKey='';
+    if(!presenceCompatibilityMode&&isRulesDenied(e)){
+      presenceCompatibilityMode=true;
+      console.warn('Free City: newer avatar fields rejected by older Firebase Rules; retrying with original player schema.');
+      net.me.set({...basic,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>{netError='';hud()}).catch(failNet);
+    }else failNet(e);
+  });
 }
 (function initFirebase(){
   if(!configured){hud();return}
@@ -627,7 +636,20 @@ function sendPresence(ms,force=false){
       db.ref('.info/connected').on('value',async s=>{
         if(!s.val()){connected=false;online.connected=false;hud();return}
         try{
-          await net.me.onDisconnect().remove();
+          try{
+            await net.me.onDisconnect().remove();
+          }catch(e){
+            if(!isRulesDenied(e))throw e;
+            // Older rules allow removal only once the player owns an existing record.
+            // Temporarily write the original position format, then register cleanup.
+            const starter={uid:online.uid,lk:me.lk,x:Math.max(0,Math.round(me.x)),y:Math.max(0,Math.round(me.y)),
+              d:me.d,z:0,r:0,k:0,h:me.hurt,t:firebase.database.ServerValue.TIMESTAMP};
+            await net.me.set(starter);
+            await net.me.onDisconnect().remove();
+            if(!inWorld)await net.me.remove();
+            presenceCompatibilityMode=true;
+            console.warn('Free City: using original presence schema until updated Firebase Rules are published.');
+          }
           connected=true;online.connected=true;netError='';lastKey='';hud();
           if(inWorld)sendPresence(performance.now(),true);
         }catch(e){failNet(e)}
