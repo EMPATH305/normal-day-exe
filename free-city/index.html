@@ -17,7 +17,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="story.css">
-<link rel="stylesheet" href="life-bridge.css">
+<link rel="stylesheet" href="world-life.css">
 </head>
 <body>
 
@@ -117,7 +117,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 {
 const T=32,MW=64,MH=44,WW=MW*T,WH=MH*T,CAP=30,SPEED=84;
 const IY0=MH+4,IH=48,WH2=(IY0+IH)*T;
-const IN={"enter": "ENTER", "exit": "EXIT", "menu": ["TODAY'S SPECIAL", "COFFEE", "COFFEE", "STILL COFFEE"], "lift": "OUT OF ORDER", "vault": "VAULT", "elev": "2F NOT GENERATED", "void": "AREA NOT LOADED", "h24": "OPEN 24H"};
+const IN={"enter": "ENTER", "exit": "EXIT", "menu": ["TODAY'S SPECIAL", "EGG PANCAKE", "BLACK TEA", "ALWAYS THE SAME"], "lift": "OUT OF ORDER", "vault": "VAULT", "elev": "2F NOT GENERATED", "void": "AREA NOT LOADED", "h24": "OPEN 24H"};
 const $=id=>document.getElementById(id);
 function mkRng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const rnd=mkRng(20261213);
@@ -174,16 +174,16 @@ function spr(lk,d,f,hu,fe){hu=hu|0;fe=fe|0;const k=''+lk[0]+lk[1]+lk[2]+d+f+hu+f
 /* ---------- 城市地圖 ---------- */
 const BLD=[
  {t:'cafe',x:3,y:2,w:8,h:6,n:'CAFÉ',wall:'#d9895a',roof:'#7a3e25'},
- {t:'apt',x:12,y:1,w:6,h:7,n:'APARTMENTS',wall:'#b9acd9',roof:'#5a4f86'},
+ {t:'apt',x:12,y:1,w:6,h:7,n:'RESIDENCE',wall:'#b9acd9',roof:'#5a4f86'},
  {t:'bank',x:26,y:1,w:10,h:7,n:'CIVIC BANK',wall:'#ece5d2',roof:'#46668a'},
  {t:'news',x:38,y:4,w:4,h:4,n:'NEWS',wall:'#e8735f',roof:'#9c3a2c'},
  {t:'ice',x:50,y:2,w:6,h:6,n:'ICE CREAM',wall:'#f7bccb',roof:'#e0607e'},
  {t:'mart',x:58,y:1,w:5,h:7,n:'MART',wall:'#9fd8c8',roof:'#2f8a76'},
  {t:'clothes',x:2,y:16,w:7,h:6,n:'CLOTHES',wall:'#f2cf63',roof:'#b8892a'},
- {t:'gym',x:11,y:16,w:7,h:6,n:'GYM',wall:'#a4adb7',roof:'#4b545e'},
+ {t:'gym',x:11,y:16,w:7,h:6,n:'UNIVERSITY',wall:'#a4adb7',roof:'#4b545e'},
  {t:'house',x:2,y:24,w:6,h:4,n:'',wall:'#eab993',roof:'#a45a3a'},
  {t:'house',x:11,y:24,w:7,h:4,n:'',wall:'#dfc7a0',roof:'#7b6a4a'},
- {t:'gasshop',x:57,y:14,w:5,h:5,n:'GAS',wall:'#f4f4f4',roof:'#d9433b'},
+ {t:'gasshop',x:57,y:14,w:5,h:5,n:'FOOD SERVICE',wall:'#f4f4f4',roof:'#d9433b'},
  {t:'arcade',x:50,y:23,w:9,h:5,n:'ARCADE',wall:'#7656c4',roof:'#2e1f66'},
  {t:'house',x:2,y:35,w:6,h:5,n:'',wall:'#cfe0a8',roof:'#5f7f3a'},
  {t:'house',x:11,y:35,w:7,h:5,n:'',wall:'#f0c0a8',roof:'#b0563f'},
@@ -373,8 +373,13 @@ function renderInner(){
         F(1,3,6,1,'#6b3f22');P(T,3*T,6*T,6,'#8a5530');P(2*T,3*T-16,26,18,'#c0c0c0');P(2*T+4,3*T-12,18,6,'#333');P(5*T,3*T-8,8,8,'#fff');P(5*T+12,3*T-8,8,8,'#fff');
         for(const[a,b]of[[8,4],[10,6],[2,6],[5,6]]){C(a*T+16,b*T+16,13,'#8a5530');C(a*T+16,b*T+14,4,'#fff');P(a*T-6,b*T+10,8,10,'#5c3a1f');P(a*T+30,b*T+10,8,10,'#5c3a1f')}
         P(8*T,14,3*T,40,'#bfe6ff');P(8*T,14,3*T,5,'#fff');break;
-      case'apt':for(let k=0;k<12;k++)P(10+(k%6)*16,14+(k/6|0)*20,14,16,'#b0a090');P(6*T,12,2*T,2*T-12,'#9aa4ad');P(7*T-1,12,2,2*T-12,'#555');TX(IN.lift,7*T,8,'#e03131',10);
-        P(3*T,3*T,4*T,2*T,'#c9a0dc');F(1,5,3,1,'#6b5f99');P(T,5*T,3*T,8,'#857ab8');plant(8,2);break;
+      case'apt':
+        // This is the player's dorm bedroom in the *same* mapped apartment.
+        P(T,12,3*T,2*T-10,'#bfe6ff');P(T,12,3*T,4,'#fff');
+        P(6*T,12,2*T,2*T-12,'#9aa4ad');P(7*T-1,12,2,2*T-12,'#555');
+        P(3*T,3*T,4*T,2*T,'#c9a0dc');F(1,5,3,1,'#6b5f99');
+        P(T,5*T,3*T,8,'#857ab8');P(5*T,4*T,2*T,8,'#8a5530');
+        TX('BE YOURSELF',5*T,12,'#cce6cc',10);plant(8,2);break;
       case'bank':F(2,3,10,1,'#7d6b4f');P(2*T,3*T,10*T,5,'#d4af37');P(2*T,3*T-24,10*T,24,'rgba(190,230,255,.55)');for(let k=0;k<=10;k++)P((2+k)*T-1,3*T-24,3,24,'#8a7a5a');
         C(11*T,T,26,'#8f9aa5');C(11*T,T,20,'#6c7a86');for(let k=0;k<6;k++){const a=k/6*Math.PI*2;P(11*T+Math.cos(a)*12-2,T+Math.sin(a)*12-2,4,4,'#d4af37')}TX(IN.vault,11*T,2*T-10,'#1d2433',10);
         for(const a of[5,9]){P(a*T+14,6*T,4,20,'#d4af37')}P(5*T+16,6*T+4,4*T,3,'#c0392b');plant(12,2);plant(1,2);break;
@@ -387,14 +392,25 @@ function renderInner(){
         F(7,3,3,1,'#495057');P(8*T,3*T-14,20,16,'#222');P(8*T+4,3*T-10,12,6,'#51cf66');break;
       case'clothes':for(const a of[1,6]){F(a,4,3,.25,'#555');for(let k=0;k<6;k++)P(a*T+4+k*15,4*T+6,12,24,['#e64980','#4263eb','#fab005','#12b886','#fff','#212529'][k])}
         C(T+16,2*T+6,6,'#f1e3d3');P(T+8,2*T+12,16,18,'#ae3ec9');F(8,2,2,1,'#7048e8');for(let k=0;k<4;k++)P(8*T+k*16,2*T,2,T,'#5f3dc4');P(4*T,10,2*T,2*T-16,'#d0ebff');P(4*T,10,2*T,4,'#fff');break;
-      case'gym':for(const a of[1,3,5]){F(a,2,1,2,'#2b2b2b');P(a*T+6,2*T+10,20,40,'#495057');P(a*T+4,2*T-2,24,10,'#868e96')}F(8,2,2,1,'#555');for(let k=0;k<4;k++){P(8*T+6+k*14,2*T+8,10,6,'#111');P(8*T+4+k*14,2*T+6,4,10,'#888')}
-        F(6,5,2,1,'#c0392b');P(6*T,5*T+12,2*T,6,'#922b21');P(T,10,7*T,2*T-16,'#c5f6fa');P(T,10,7*T,4,'#fff');break;
+      case'gym':
+        // UNIVERSITY: classroom rather than a gym. Desks and identical notebooks.
+        F(2,3,6,1,'#8d633e');P(2*T,3*T,6*T,5,'#5e3c25');
+        for(const a of[2,5]){F(a,5,2,1,'#916c4c');P(a*T,5*T,2*T,5,'#62442d')}
+        P(T,9,8*T,2*T-16,'#e4eee5');P(T,9,8*T,4,'#fff');
+        TX('INDEPENDENT THINKING',5*T,T,'#2a4b4c',10);
+        TX('PLEASE USE THE CORRECT ANSWER',5*T,T+22,'#385c55',8);
+        break;
       case'house':P(T,12,2*T,2*T-20,'#bfe6ff');P(T,12,2*T,4,'#fff');P(2*T-1,12,2,2*T-20,'#fff');P(2*T,3*T+4,4*T,2*T,'#d9480f');P(2*T+6,3*T+10,4*T-12,2*T-12,'#f08c00');
         F(1,4,3,1,'#5f7f9a');P(T,4*T,3*T,8,'#74a0c4');F(5,2,2,1,'#6b4a2b');P(5*T+6,2*T-24,2*T-12,26,'#111');P(5*T+10,2*T-20,2*T-20,18,'#364fc7');F(5,5,1,1,'#8a5530');plant(7,2);
         if(Q.void){const vx=(Math.ceil(Q.w/2)+1)*T;P(vx,2*T,W-vx,H2-2*T,'#05070b');g.strokeStyle='rgba(47,111,228,.55)';g.lineWidth=1;for(let xx=vx;xx<=W;xx+=16){g.beginPath();g.moveTo(ox+xx+.5,oy+2*T);g.lineTo(ox+xx+.5,oy+H2);g.stroke()}for(let yy=2*T;yy<=H2;yy+=16){g.beginPath();g.moveTo(ox+vx,oy+yy+.5);g.lineTo(ox+W,oy+yy+.5);g.stroke()}
           TX(IN.void,(vx+W)/2,H2/2+T,'#74c0fc',10);P(vx,0,W-vx,2*T,'#05070b');}
         break;
-      case'gasshop':shelf(1,4,1,2);shelf(3,4,1,2);F(5,3,2,1,'#495057');P(5*T+8,3*T-12,18,14,'#222');P(0,8,Q.w*T,2*T-14,'#cfe9f5');for(let k=0;k<Q.w*4;k++)P(6+k*8,18,5,12,['#e03131','#1971c2','#fab005'][k%3]);TX(IN.h24,6*T,10,'#d9433b',11);break;
+      case'gasshop':
+        // Food-service workplace: food prep, endless orders and sink.
+        F(1,4,1,2,'#8a9596');F(3,4,1,2,'#8a9596');F(5,3,2,1,'#77777f');
+        P(5*T+8,3*T-12,18,14,'#1f2228');P(0,8,Q.w*T,2*T-14,'#cfe9f5');
+        P(2*T,2*T,2*T,12,'#c8aa83');P(5*T,4*T,2*T,9,'#8bbbbb');
+        TX('TODAY IS IMPORTANT',4*T,10,'#d9433b',10);break;
       case'arcade':for(let y=2;y<Q.h;y+=2)P(0,y*T+30,W,2,'rgba(255,79,216,.35)');for(const[a,b,w,h]of S.sol){if(w===1&&h===2){P(a*T+2,b*T-10,T-4,2*T+8,'#ffd43b');P(a*T+6,b*T-6,T-12,T,'rgba(190,230,255,.7)');C(a*T+12,b*T+14,4,'#e64980');C(a*T+20,b*T+18,4,'#4dabf7');continue}P(a*T+3,b*T-14,T-6,T+12,'#2a2a3a');P(a*T+3,b*T-14,T-6,4,'#ff4fd8');P(a*T+8,b*T+14,4,4,'#e03131');P(a*T+18,b*T+14,4,4,'#51cf66')}break;
       case'hotel':F(5,3,4,1,'#6b4a2b');P(5*T,3*T,4*T,5,'#d4af37');C(7*T,3*T-4,5,'#d4af37');for(const a of[1,11]){F(a,6,2,1,'#5c3a1f');P(a*T,6*T,2*T,8,'#7a4a2a')}plant(1,2);plant(12,2);
         P(9.5*T,10,2*T,2*T-10,'#adb5bd');P(10.5*T-1,10,2,2*T-10,'#495057');TX(IN.elev,10.5*T,6,'#e03131',9);P(3*T,4.5*T,8*T,3*T,'rgba(212,175,55,.18)');break;
@@ -553,7 +569,14 @@ const keys=new Set();
 const KM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 let storyLocked=false;
 window.FreeCityBridge={
- snapshot:()=>({x:me.x,y:me.y,ready:inWorld&&!creatorOpen}),
+ snapshot:()=>({x:me.x,y:me.y,room:me.room,ready:inWorld&&!creatorOpen}),
+ rooms:()=>ROOMS.map(q=>({i:q.i,type:q.type,void:q.void,x0:q.x0,y0:q.y0,w:q.w,h:q.h})),
+ pointFromScreen:e=>({x:e.clientX/z+camX,y:e.clientY/z+camY}),
+ teleportTo:i=>{
+   if(i===-1){me.room=-1;me.x=33.5*T;me.y=28*T;me.d=0;}
+   else{const q=ROOMS[i];if(!q)return false;me.room=q.i;me.x=q.doorX;me.y=q.exitY-48;me.d=3;}
+   target=null;pressing=false;camInit=false;fade=1;return true;
+ },
  pause:v=>{storyLocked=!!v;target=null;pressing=false;keys.clear()},
  // 城市事件跨裝置同步（Firebase 有設定時才會作用）
  cityPush:c=>{if(!net||!c)return;net.city.transaction(cur=>mergeCity(cur,c)).catch(()=>{})},
@@ -575,7 +598,12 @@ cv.addEventListener('pointerdown',e=>{if(creatorOpen||storyLocked||!inWorld)retu
 cv.addEventListener('pointermove',e=>{if(pressing)target=toWorld(e)});
 const up=()=>{pressing=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
-function spawn(){for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=(4.2+Math.random()*.6)*T,x=FX*T+Math.cos(a)*r,y=FY*T+Math.sin(a)*r;if(canStand(x,y)){me.x=x;me.y=y;return}}me.x=33.5*T;me.y=29*T}
+function spawn(){
+  // The player wakes in their own real, walkable room. Same map and avatar.
+  const q=ROOMS.find(r=>r.type==='apt');
+  if(q){me.room=q.i;me.x=(q.x0+5.5)*T;me.y=(q.y0+6.3)*T;me.d=0;return;}
+  me.room=-1;me.x=33.5*T;me.y=29*T;
+}
 
 /* Firebase classroom network: see firebase-config.js and database rules. */
 const SETTINGS=window.FREE_CITY_FIREBASE||{},FIREBASE_CONFIG=SETTINGS.config||{};
@@ -1063,8 +1091,10 @@ function loop(now){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=inWorld&&me.room>=0?'#0b0d12':'#3aa3d9';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(map,0,0);ctx.drawImage(inner,0,IY0*T);drawRoomAnim(t);
+  // Draw real-life objects inside the very same city canvas, not an iframe.
+  if(window.RealCityWorld?.draw)window.RealCityWorld.draw(ctx,t);
   drawCrumbs();
-  if(window.NormalDayStory?.draw)window.NormalDayStory.draw(ctx,t);
+  if(!window.RealCityWorld?.enabled&&window.NormalDayStory?.draw)window.NormalDayStory.draw(ctx,t);
   for(const o of CN)drawCar(o);
   const x0=cx-60,x1=cx+vw+60,y0=cy-20,y1=cy+vh+100,E=[],inV=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;
   const NS=[],nowS=now/1000;
@@ -1101,14 +1131,8 @@ function loop(now){
 requestAnimationFrame(loop);
 }
 </script>
-<section id="lifeOverlay" role="dialog" aria-modal="true" aria-label="REAL CITY — daily life" hidden>
-  <div class="life-framebar">
-    <div><div class="life-brand">◈ REAL CITY <span class="life-tag">· A DAY IN YOUR SHARED CITY</span></div></div>
-    <button id="lifeClose" type="button">← RETURN TO THE CITY</button>
-  </div>
-  <iframe id="lifeFrame" title="First-person daily life inside Free City" src="about:blank" loading="lazy"></iframe>
-</section>
+
 <script src="story.js"></script>
-<script src="life-bridge.js"></script>
+<script src="world-life.js"></script>
 </body>
 </html>
