@@ -8,9 +8,9 @@
 window.FREE_CITY_FIREBASE = {
   config: {
     apiKey: "PASTE_YOUR_FIREBASE_WEB_API_KEY",
-    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://PASTE_YOUR_DATABASE_URL",
-    projectId: "PASTE_PROJECT_ID",
+    authDomain: "normal-day-free-city.firebaseapp.com",
+    databaseURL: "https://normal-day-free-city-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "normal-day-free-city",
     appId: "PASTE_YOUR_APP_ID"
   },
   room: "classroom-test"
