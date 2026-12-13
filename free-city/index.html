@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NORMAL DAY.exe × FREE CITY — Integrated</title>
+<meta name="claude:search" content="自由城是一個多人連線的像素風城鎮遊戲，靈感來自電影 Free Guy。玩家先選性別、髮型和服裝，再走進一座有咖啡店、銀行、公園噴水池和海灘的俯視角小城，和其他同時在線的玩家以及外觀相同的 NPC 一起走動。最多容納 30 人，適合課堂展示。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--acc:#ff7a1a;--blue:#2f6fe4;--paper:#fffdf7;--mute:#4a5468}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#3aa3d9;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="story.css">
+</head>
+<body>
+
+<style>
+#w{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
+</style>
+<canvas id="w"></canvas>
+<div id="nd-world-status" aria-live="polite"></div><button id="nd-interact" type="button" aria-label="Interact with nearby place"></button><button id="nd-report" type="button">FILE DAY REPORT ↗</button><div id="nd-toast" role="status" aria-live="polite"></div><div id="nd-dialog" role="dialog" aria-label="City interaction" aria-modal="true" hidden><div class="nd-card" id="nd-content"></div></div>
+
+<style>
+.cr{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(rgba(143,211,255,.6),rgba(143,211,255,.2));z-index:10;overflow:auto}
+.card{width:min(760px,100%);background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cr h1{font-family:"DotGothic16","Noto Sans TC",sans-serif;font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0;letter-spacing:.06em}
+.sub{margin:8px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:22px;margin-top:18px}
+.stage{position:relative;min-height:260px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse 70% 30% at 50% 78%,#d8d0bf 60%,transparent 61%),#7cc464}
+#pv{position:relative;z-index:1;width:128px;height:192px;image-rendering:pixelated}
+.pad{position:absolute;left:50%;top:calc(50% + 82px);width:84px;height:20px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.22)}
+.cr h2{font-size:14px;margin:0 0 6px;color:var(--mute)}
+.grp{margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ob{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;background:#fff;border:3px solid var(--ink);border-radius:10px;font-weight:700;font-size:15px}
+.ob i{width:16px;height:16px;border-radius:4px;border:2px solid var(--ink)}
+.ob.on{background:var(--blue);color:#fff}
+.go{width:100%;min-height:54px;margin-top:4px;background:var(--acc);color:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);font-size:19px;font-weight:900;letter-spacing:.1em}
+.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.card{padding:16px}.grid{grid-template-columns:minmax(0,1fr);gap:14px}.stage{min-height:220px}}
+</style>
+<div id="cr" class="cr">
+  <div class="card">
+    <div class="top">
+      <div><h1>FREE CITY</h1><p class="sub">Choose a familiar face, then blend into the crowd.</p></div>
+      
+    </div>
+    <div class="grid">
+      <div class="stage"><div class="pad"></div><canvas id="pv" width="16" height="24"></canvas></div>
+      <div id="opts">
+        <div class="grp"><h2>Character</h2><div class="row" id="og"></div></div>
+        <div class="grp"><h2>Hair</h2><div class="row" id="oh"></div></div>
+        <div class="grp"><h2>Outfit</h2><div class="row" id="oo"></div></div>
+        <button id="go" class="go">ENTER FREE CITY</button>
+        <p id="msg" class="msg"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.hud>*{pointer-events:auto}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:15px}
+.pill b{font-family:"DotGothic16","Noto Sans TC",sans-serif;font-size:19px;font-weight:400}
+.dot{width:10px;height:10px;border-radius:50%;background:#b8b8b8}
+.dot.on{background:#27ae60}
+.tools{display:flex;gap:8px;align-items:center}
+.hb{min-height:44px;padding:0 16px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-weight:700}
+.hint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;text-align:center;background:rgba(29,36,51,.88);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;transition:opacity .8s;z-index:5;pointer-events:none}
+</style>
+<div id="hud" class="hud" hidden>
+  <div class="pill"><b>FREE CITY</b><span id="dot" class="dot"></span><span id="cnt">單人模式</span></div>
+  <div class="tools"><button id="dress" class="hb">CHANGE LOOK</button></div>
+</div>
+<div id="hint" class="hint" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+{
+const T=32,MW=64,MH=44,WW=MW*T,WH=MH*T,CAP=30,SPEED=84;
+const $=id=>document.getElementById(id);
+function mkRng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mkRng(20261213);
+function hs(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296}
+
+/* ---------- 外觀：男女各 3 髮型 × 3 服裝，玩家與 NPC 共用 ---------- */
+const SKIN='#f1c29a',DK='#2b1e1a';
+const HAIR=[[
+ {n:'Short hair',c:'#5b3a24',f(P,d,c){if(d==3)return P(4,1,8,6,c);P(5,1,6,2,c);if(d==0){P(4,2,1,2,c);P(11,2,1,2,c)}if(d==1)P(9,2,3,3,c);if(d==2)P(4,2,3,3,c)}},
+ {n:'Spiky',c:'#1f1d26',f(P,d,c){P(5,0,1,1,c);P(7,0,1,1,c);P(9,0,1,1,c);P(10,0,1,1,c);P(4,1,1,1,c);P(11,1,1,1,c);if(d==3)return P(4,1,8,6,c);P(5,1,6,2,c);if(d==0){P(4,2,1,3,c);P(11,2,1,3,c);P(6,3,1,1,c);P(9,3,1,1,c)}if(d==1)P(9,2,3,4,c);if(d==2)P(4,2,3,4,c)}},
+ {n:'Slicked back',c:'#e2b64b',f(P,d,c){P(4,1,8,2,c);if(d==3)return P(4,1,8,7,c);if(d==0){P(4,3,1,2,c);P(9,3,2,1,c);P(11,3,1,2,c)}if(d==1)P(8,2,4,4,c);if(d==2)P(4,2,4,4,c)}}
+],[
+ {n:'Ponytail',c:'#8a3d1f',f(P,d,c){P(5,1,6,2,c);if(d==3){P(4,1,8,6,c);return P(7,7,2,5,c)}if(d==0){P(4,2,1,4,c);P(11,2,1,4,c);P(5,3,4,1,c);P(12,3,1,4,c)}if(d==1){P(9,2,3,4,c);P(12,3,2,5,c)}if(d==2){P(4,2,3,4,c);P(2,3,2,5,c)}}},
+ {n:'Long hair',c:'#26212b',f(P,d,c){P(4,1,8,2,c);if(d==3)return P(4,1,8,11,c);if(d==0){P(4,3,1,9,c);P(11,3,1,9,c);P(5,3,6,1,c)}if(d==1)P(8,2,4,10,c);if(d==2)P(4,2,4,10,c)}},
+ {n:'Bob',c:'#d9bf78',f(P,d,c){P(4,1,8,2,c);if(d==3)return P(4,1,8,7,c);if(d==0){P(4,3,2,5,c);P(10,3,2,5,c);P(6,3,4,1,c)}if(d==1)P(8,2,4,6,c);if(d==2)P(4,2,4,6,c)}}
+]];
+const OUT=[[
+ {n:'Blue shirt',top:'#4b7fc4',sl:'#4b7fc4',bot:'#bfa070',shoe:'#6b4a2b',sw:['#4b7fc4','#bfa070'],det(P,d){if(d==0){P(7,9,2,1,'#e9eef7');P(8,10,1,5,'#3a669f')}}},
+ {n:'Red hoodie',top:'#cf4a3c',sl:'#cf4a3c',bot:'#3b5c8f',shoe:'#f2f2f2',sw:['#cf4a3c','#3b5c8f'],det(P,d){if(d==0){P(6,10,1,2,'#fff');P(9,10,1,2,'#fff');P(5,13,6,1,'#b33d31')}if(d==3)P(5,9,6,2,'#b33d31')}},
+ {n:'Black suit',top:'#2a2a33',sl:'#2a2a33',bot:'#2a2a33',shoe:'#111',sw:['#2a2a33','#c0392b'],det(P,d){if(d==0){P(6,9,4,2,'#f4f4f4');P(7,10,2,4,'#c0392b')}}}
+],[
+ {n:'Yellow dress',top:'#f2c230',sl:SKIN,bot:'#f2c230',shoe:'#fff',legSkin:1,skirt:5,sw:['#f2c230','#ffffff'],det(P){P(5,13,6,1,'#d9a91c')}},
+ {n:'Green hoodie',top:'#3f9a5a',sl:'#3f9a5a',bot:'#22252c',shoe:'#f2f2f2',legSkin:1,shorts:1,sw:['#3f9a5a','#22252c'],det(P,d){if(d==0){P(6,10,1,2,'#fff');P(9,10,1,2,'#fff')}}},
+ {n:'White shirt',top:'#f3f1ea',sl:'#f3f1ea',bot:'#2c3a66',shoe:'#1a1a1a',legC:'#3a3a44',skirt:4,sw:['#f3f1ea','#2c3a66'],det(P,d){if(d==0)P(7,9,2,1,'#2c3a66')}}
+]];
+function drawChar(c,lk,d,f){
+  const [g,h,o]=lk,O=OUT[g][o],P=(x,y,w,hh,col)=>{c.fillStyle=col;c.fillRect(x,y,w,hh)};
+  const side=d==1||d==2,lc=O.legSkin?SKIN:(O.legC||O.bot);
+  if(!side){const l=f==1?1:0,r=f==2?1:0;P(5,16,3,7-l,lc);P(8,16,3,7-r,lc);P(5,23-l,3,1,O.shoe);P(8,23-r,3,1,O.shoe)}
+  else if(f==0){P(6,16,4,7,lc);P(6,23,4,1,O.shoe)}
+  else{const b=f==1?5:8,fr=f==1?8:5;P(b,16,3,7,lc);P(b,16,3,7,'rgba(0,0,0,.2)');P(b,23,3,1,O.shoe);P(fr,16,3,7,lc);P(fr,23,3,1,O.shoe)}
+  if(O.shorts)P(5,16,6,3,O.bot);
+  const tx=g?5:4,tw=g?6:8;
+  P(tx,9,tw,7,O.top);
+  if(O.skirt)P(4,15,8,O.skirt,O.bot);
+  if(!side){P(tx-1,9,1,6,O.sl);P(tx+tw,9,1,6,O.sl);P(tx-1,15,1,1,SKIN);P(tx+tw,15,1,1,SKIN)}
+  O.det(P,d);
+  if(side){const s=f==1?-1:f==2?1:0;P(7+s,10,2,5,O.sl);P(7+s,15,2,1,SKIN)}
+  P(7,8,2,1,SKIN);P(5,2,6,6,SKIN);
+  if(d==0){P(6,5,1,1,DK);P(9,5,1,1,DK);P(7,7,2,1,'#d9967a')}
+  if(d==1)P(5,5,1,1,DK);
+  if(d==2)P(10,5,1,1,DK);
+  const H=HAIR[g][h];H.f(P,d,H.c);
+}
+const SC=new Map();
+function spr(lk,d,f){const k=''+lk[0]+lk[1]+lk[2]+d+f;let s=SC.get(k);if(!s){s=document.createElement('canvas');s.width=16;s.height=24;drawChar(s.getContext('2d'),lk,d,f);SC.set(k,s)}return s}
+
+/* ---------- 城市地圖 ---------- */
+const BLD=[
+ {x:3,y:2,w:8,h:6,n:'CAFÉ',wall:'#d9895a',roof:'#7a3e25'},
+ {x:12,y:1,w:6,h:7,n:'APARTMENTS',wall:'#b9acd9',roof:'#5a4f86'},
+ {x:26,y:1,w:10,h:7,n:'CIVIC BANK',wall:'#ece5d2',roof:'#46668a'},
+ {x:38,y:4,w:4,h:4,n:'NEWS',wall:'#e8735f',roof:'#9c3a2c'},
+ {x:50,y:2,w:6,h:6,n:'ICE CREAM',wall:'#f7bccb',roof:'#e0607e'},
+ {x:58,y:1,w:5,h:7,n:'MART',wall:'#9fd8c8',roof:'#2f8a76'},
+ {x:2,y:16,w:7,h:6,n:'CLOTHES',wall:'#f2cf63',roof:'#b8892a'},
+ {x:11,y:16,w:7,h:6,n:'GYM',wall:'#a4adb7',roof:'#4b545e'},
+ {x:2,y:24,w:6,h:4,n:'',wall:'#eab993',roof:'#a45a3a'},
+ {x:11,y:24,w:7,h:4,n:'',wall:'#dfc7a0',roof:'#7b6a4a'},
+ {x:50,y:16,w:8,h:5,n:'GAS',wall:'#f4f4f4',roof:'#d9433b'},
+ {x:50,y:23,w:9,h:5,n:'ARCADE',wall:'#7656c4',roof:'#2e1f66'},
+ {x:2,y:35,w:6,h:5,n:'',wall:'#cfe0a8',roof:'#5f7f3a'},
+ {x:11,y:35,w:7,h:5,n:'',wall:'#f0c0a8',roof:'#b0563f'},
+ {x:49,y:35,w:13,h:6,n:'HOTEL',wall:'#f4e3c1',roof:'#b7553b'}
+];
+const TREES=[[25,15],[29,15],[38,15],[42,15],[25,28],[42,28],[25,19],[42,24],[27,26],[40,18],[1,28],[9,28],[18,28],[9,37],[19,39],[62,29],[60,14],[1,14]];
+const FX=33.5,FY=21.5;
+function kind(x,y){
+  if(y>=42)return'w';
+  if(y==11||y==12||y==31||y==32||((x==21||x==22||x==45||x==46)&&y<=41))return'r';
+  if(y==10||y==13||y==30||y==33||((x==20||x==23||x==44||x==47)&&y<=41))return's';
+  if(y==41||(x>=24&&x<=43&&y>=34))return'd';
+  return'g';
+}
+const solid=new Uint8Array(MW*MH);
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(kind(x,y)=='w'||Math.hypot(x+.5-FX,y+.5-FY)<2.6)solid[y*MW+x]=1}
+for(const b of BLD)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)solid[y*MW+x]=1;
+for(const[x,y]of TREES)solid[y*MW+x]=1;
+function blocked(px,py){const x=Math.floor(px/T),y=Math.floor(py/T);return x<0||y<0||x>=MW||y>=MH||solid[y*MW+x]==1}
+function canStand(x,y){return!(blocked(x-7,y-5)||blocked(x+7,y-5)||blocked(x-7,y)||blocked(x+7,y))}
+
+const map=document.createElement('canvas');map.width=WW;map.height=WH;
+function renderMap(){
+  const g=map.getContext('2d');
+  const HC=[20,23,44,47],VR=[10,13,30,33];
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    const k=kind(x,y),X=x*T,Y=y*T,r=hs(x,y);
+    if(k=='g'){g.fillStyle='#7cc464';g.fillRect(X,Y,T,T);g.fillStyle='#6db556';if(r<.5)g.fillRect(X+(r*97|0)%26,Y+(r*53|0)%26,3,3);if(r<.25)g.fillRect(X+(r*31|0)%26+3,Y+(r*71|0)%24+6,2,2);if(r>.96){g.fillStyle='#fff3a0';g.fillRect(X+14,Y+12,3,3)}}
+    else if(k=='s'){g.fillStyle='#d8d0bf';g.fillRect(X,Y,T,T);g.fillStyle='#c4bba7';g.fillRect(X+T-1,Y,1,T);g.fillRect(X,Y+T-1,T,1)}
+    else if(k=='r'){
+      g.fillStyle='#4b4c55';g.fillRect(X,Y,T,T);
+      const hr=y==11||y==12||y==31||y==32,vr=(x==21||x==22||x==45||x==46);
+      g.fillStyle='#f2c94c';
+      if(hr&&!vr&&(y==11||y==31)){g.fillRect(X+3,Y+T-1,11,2);g.fillRect(X+19,Y+T-1,11,2)}
+      if(vr&&!hr&&(x==21||x==45)){g.fillRect(X+T-1,Y+3,2,11);g.fillRect(X+T-1,Y+19,2,11)}
+      g.fillStyle='#ecebe4';
+      if(hr&&HC.includes(x))for(let i=0;i<4;i++)g.fillRect(X+4,Y+2+i*8,T-8,4);
+      if(vr&&VR.includes(y))for(let i=0;i<4;i++)g.fillRect(X+2+i*8,Y+4,4,T-8);
+    }
+    else if(k=='d'){g.fillStyle='#efd9a0';g.fillRect(X,Y,T,T);g.fillStyle='#e0c584';if(r<.6)g.fillRect(X+(r*91|0)%28,Y+(r*37|0)%28,2,2)}
+    else{g.fillStyle='#3aa3d9';g.fillRect(X,Y,T,T);g.fillStyle='#78c6ec';g.fillRect(X+(r*20|0),Y+8+(r*13|0),8,2);if(y==42){g.fillStyle='#e9f7ff';g.fillRect(X,Y,T,4)}}
+  }
+  // 公園廣場與噴水池
+  const cx=FX*T,cy=FY*T,C=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r,0,7);g.fill()};
+  C(5.1*T,'#bdb39f');C(5*T,'#d4ccbb');C(2.6*T,'#7d8893');C(2.35*T,'#8f9aa5');C(2.1*T,'#5cc3ef');C(1*T,'#8fd8f6');C(.4*T,'#d6dde3');
+  for(const[bx,by]of[[30,17],[36,17],[30,26],[36,26]]){g.fillStyle='#8a5a34';g.fillRect(bx*T,by*T+10,40,10);g.fillStyle='#6b4325';g.fillRect(bx*T+2,by*T+20,4,5);g.fillRect(bx*T+34,by*T+20,4,5)}
+  // 海灘陽傘與毛巾
+  for(const[ux,uy,c]of[[27,35,'#e8543f'],[33,36,'#2f6fe4'],[39,35,'#f2c230']]){g.fillStyle='#ffffff';g.fillRect(ux*T-4,uy*T+20,30,16);g.fillStyle=c;g.fillRect(ux*T,uy*T+22,22,12);g.beginPath();g.arc(ux*T+16,uy*T+4,22,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ux*T+16,uy*T+4,9,0,7);g.fill()}
+  // 建築
+  for(const b of BLD){
+    const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T,rh=Math.round(h*.42),dx=x+w/2-11;
+    g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+6,y+8,w,h);
+    g.fillStyle=b.wall;g.fillRect(x,y+rh,w,h-rh);
+    g.fillStyle=b.roof;g.fillRect(x-4,y,w+8,rh);
+    g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x-4,y,w+8,4);
+    g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-4,y+rh-5,w+8,5);
+    for(let wy=y+rh+10;wy+14<=y+h-6;wy+=24)for(let wx=x+10;wx+18<=x+w-8;wx+=28){
+      if(wx+18>dx-4&&wx<dx+26&&wy+14>y+h-34)continue;
+      g.fillStyle='#bfe6ff';g.fillRect(wx,wy,18,14);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(wx,wy,18,3);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(wx,wy+14,18,2);
+    }
+    g.fillStyle='#3b2a22';g.fillRect(dx,y+h-30,22,30);g.fillStyle='#c79a4a';g.fillRect(dx+16,y+h-16,3,3);
+    if(b.n){
+      g.font='700 13px "Noto Sans TC",sans-serif';const tw=g.measureText(b.n).width+16,sx=x+w/2-tw/2,sy=y+rh-26;
+      g.fillStyle='#fffdf7';g.fillRect(sx,sy,tw,21);g.strokeStyle='#1d2433';g.lineWidth=2;g.strokeRect(sx,sy,tw,21);
+      g.fillStyle='#1d2433';g.textAlign='center';g.textBaseline='middle';g.fillText(b.n,x+w/2,sy+11);
+    }
+  }
+}
+renderMap();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderMap);
+
+/* ---------- 車流（每台電腦算出一樣的位置） ---------- */
+const CARS=[],CC=['#e74c3c','#3498db','#f1c40f','#ecf0f1','#9b59b6','#1abc9c','#e67e22','#34495e'],LANES=[[11.5,-1],[12.5,1],[31.5,-1],[32.5,1]];
+for(let i=0;i<8;i++){const l=LANES[i%4];CARS.push({y:l[0]*T,dir:l[1],s:110+rnd()*70,off:rnd()*5000,c:CC[i]})}
+
+/* ---------- NPC：固定種子 + 共同時鐘，所有人看到同樣的居民 ---------- */
+const PATHS=[];
+for(const y of[10,13,30,33])PATHS.push({p:[[1.5,y+.5],[62.5,y+.5]]});
+for(const x of[20,23,44,47])PATHS.push({p:[[x+.5,1.5],[x+.5,40.5]]});
+PATHS.push({p:[[23.5,13.5],[44.5,13.5],[44.5,30.5],[23.5,30.5],[23.5,13.5]],loop:1});
+{const oc=[];for(let k=0;k<=8;k++){const a=k*Math.PI/4;oc.push([FX+4*Math.cos(a),FY+4*Math.sin(a)])}PATHS.push({p:oc,loop:1})}
+for(const p of[[[1.5,8.5],[18.5,8.5]],[[24.5,8.5],[43.5,8.5]],[[48.5,8.5],[62.5,8.5]],[[1.5,22.5],[18.5,22.5]],[[48.5,21.5],[62.5,21.5]],[[25.5,38],[42.5,38]],[[1.5,40.5],[18.5,40.5]],[[48.5,41.4],[62.5,41.4]]])PATHS.push({p});
+for(const P of PATHS){P.p=P.p.map(([a,b])=>[a*T,b*T]);P.seg=[];let L=0;for(let i=1;i<P.p.length;i++){const[a,b]=P.p[i-1],[c,d]=P.p[i],l=Math.hypot(c-a,d-b);P.seg.push({a,b,dx:(c-a)/l,dy:(d-b)/l,l,s:L});L+=l}P.L=L}
+const NPC=[];
+for(let i=0;i<48;i++){
+  const m=i%18,lk=i<36?[m/9|0,(m%9)/3|0,m%3]:[rnd()<.5?0:1,rnd()*3|0,rnd()*3|0];
+  NPC.push({lk,path:PATHS[rnd()*PATHS.length|0],s:36+rnd()*26,off:rnd()*10000,pause:.6+rnd()*3});
+}
+for(const[x,y]of[[7.5,8.6],[31,8.6],[53,8.6],[54,21.6]])NPC.push({lk:[rnd()<.5?0:1,rnd()*3|0,rnd()*3|0],x:x*T,y:y*T,off:rnd()*6|0});
+const dirOf=(vx,vy)=>Math.abs(vx)>Math.abs(vy)?(vx<0?1:2):(vy<0?3:0);
+function npcState(n,t){
+  if(!n.path)return{x:n.x,y:n.y,d:[0,0,1,2,0,3][(Math.floor(t/2.5)+n.off)%6],m:0,w:0};
+  const P=n.path,tt=t+n.off;let dist,m=1,rev=0;
+  if(P.loop)dist=(tt*n.s)%P.L;
+  else{const w=P.L/n.s,cy=2*w+2*n.pause;let u=tt%cy;
+    if(u<w)dist=u*n.s;else if((u-=w)<n.pause){dist=P.L;m=0}else if((u-=n.pause)<w){dist=P.L-u*n.s;rev=1}else{dist=0;m=0;rev=1}}
+  let sg=P.seg[P.seg.length-1];for(const s of P.seg)if(dist<=s.s+s.l){sg=s;break}
+  const k=dist-sg.s;
+  return{x:sg.a+sg.dx*k,y:sg.b+sg.dy*k,d:rev?dirOf(-sg.dx,-sg.dy):dirOf(sg.dx,sg.dy),m,w:tt*n.s};
+}
+
+/* ---------- 玩家、輸入、多人連線 ---------- */
+const cv=$('w'),ctx=cv.getContext('2d');
+let dpr=1,W=0,H=0,z=1,camX=0,camY=0,camInit=false;
+function rs(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr|0;cv.height=H*dpr|0;z=Math.round(Math.max(1,Math.min(2,Math.min(W,H)/360))*2)/2}
+addEventListener('resize',rs);rs();
+
+let look=[0,0,0];
+try{const s=JSON.parse(localStorage.getItem('fc-look')||'null');if(Array.isArray(s)&&s.length==3&&s[0]>=0&&s[0]<=1&&s[1]>=0&&s[1]<=2&&s[2]>=0&&s[2]<=2)look=s.map(v=>v|0)}catch(e){}
+const me={lk:[...look],x:0,y:0,d:0,m:0,walk:0};
+let inWorld=false,creatorOpen=true,target=null,stuck=0,pressing=false;
+const keys=new Set();
+let storyLocked=false;
+window.FreeCityBridge={
+ snapshot:()=>({x:me.x,y:me.y,ready:inWorld&&!creatorOpen}),
+ pause:v=>{storyLocked=!!v;target=null;pressing=false;keys.clear()}
+};
+const KM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
+addEventListener('keydown',e=>{if(creatorOpen||storyLocked)return;if(KM[e.code]){keys.add(e.code);e.preventDefault()}});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+const toWorld=e=>({x:e.clientX/z+camX,y:e.clientY/z+camY});
+cv.addEventListener('pointerdown',e=>{if(creatorOpen||storyLocked||!inWorld)return;pressing=true;target=toWorld(e);stuck=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(pressing)target=toWorld(e)});
+const up=()=>{pressing=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+function spawn(){for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=(4.2+Math.random()*.6)*T,x=FX*T+Math.cos(a)*r,y=FY*T+Math.sin(a)*r;if(canStand(x,y)){me.x=x;me.y=y;return}}me.x=33.5*T;me.y=29*T}
+
+/* ====== Firebase 設定：把 Firebase 給你的設定貼在這裡 ====== */
+const FIREBASE_CONFIG={
+  apiKey:"貼上你的 apiKey",
+  authDomain:"",
+  databaseURL:"",
+  projectId:"",
+  appId:""
+};
+/* ============================================================ */
+let net=null,connected=false,offset=0;const R=new Map();
+const myId=Math.random().toString(36).slice(2,12);
+const now2=()=>Date.now()+offset;
+const validP=s=>s&&Array.isArray(s.lk)&&s.lk.length===3&&[1,2,2].every((mx,i)=>Number.isInteger(s.lk[i])&&s.lk[i]>=0&&s.lk[i]<=mx)&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&s.x>=0&&s.x<=WW&&s.y>=0&&s.y<=WH&&[0,1,2,3].includes(s.d);
+function hud(){
+  const n=R.size+(inWorld?1:0);
+  $('dot').classList.toggle('on',connected);
+  $('cnt').textContent=net?(connected?`ONLINE ${n} / ${CAP}`:'CONNECTING…'):'SOLO MODE';
+  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=net?(connected?`${R.size} other citizens in town`:'Connecting to Free City…'):'Firebase not configured — solo play available';
+}
+(function(){
+  try{
+    if(!window.firebase||!FIREBASE_CONFIG.databaseURL||FIREBASE_CONFIG.apiKey.includes('貼上')){hud();return}
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db=firebase.database(),players=db.ref('freecity/players');
+    net={players,me:players.child(myId)};
+    db.ref('.info/serverTimeOffset').on('value',s=>{offset=Number(s.val())||0});
+    db.ref('.info/connected').on('value',s=>{connected=!!s.val();if(connected){net.me.onDisconnect().remove();lastKey=''}hud()});
+    const up=s=>{if(s.key===myId)return;const v=s.val();if(!validP(v))return;let r=R.get(s.key);if(!r){r={x:v.x,y:v.y,walk:0,m:0};R.set(s.key,r)}r.tx=v.x;r.ty=v.y;r.d=v.d;r.lk=[v.lk[0],v.lk[1],v.lk[2]];r.seen=Number(v.t)||now2();hud()};
+    players.on('child_added',up);players.on('child_changed',up);
+    players.on('child_removed',s=>{R.delete(s.key);hud()});
+    addEventListener('pagehide',()=>{net.me.remove()});
+    setInterval(()=>{let ch=0;for(const[k,r]of R)if(now2()-r.seen>20000){R.delete(k);ch=1}if(ch)hud()},2000);
+  }catch(e){net=null}
+  hud();
+})();
+let lastKey='',lastSent=0;
+function sendPresence(ms){
+  if(!net||!connected||!inWorld||ms-lastSent<100)return;
+  const p={lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d},k=JSON.stringify(p);
+  if(k===lastKey&&ms-lastSent<5000)return;
+  lastKey=k;lastSent=ms;net.me.set({...p,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+}
+
+/* ---------- 捏角色畫面 ---------- */
+const pv=$('pv').getContext('2d');
+function opts(){
+  const b=(k,i,on,inner)=>`<button class="ob${on?' on':''}" data-k="${k}" data-v="${i}" aria-pressed="${on}">${inner}</button>`;
+  $('og').innerHTML=['Style A','Style B'].map((t,i)=>b(0,i,look[0]==i,t)).join('');
+  $('oh').innerHTML=HAIR[look[0]].map((h,i)=>b(1,i,look[1]==i,`<i style="background:${h.c}"></i>${h.n}`)).join('');
+  $('oo').innerHTML=OUT[look[0]].map((o,i)=>b(2,i,look[2]==i,`<i style="background:linear-gradient(${o.sw[0]} 55%,${o.sw[1]} 55%)"></i>${o.n}`)).join('');
+}
+$('opts').addEventListener('click',e=>{const t=e.target.closest('button[data-k]');if(!t)return;look[+t.dataset.k]=+t.dataset.v;opts()});
+opts();
+$('go').addEventListener('click',()=>{
+  if(R.size>=CAP){$('msg').dataset.err='1';$('msg').textContent=`Free City is full (${CAP}/${CAP}). Please try later.`;return}
+  delete $('msg').dataset.err;
+  me.lk=[...look];try{localStorage.setItem('fc-look',JSON.stringify(look))}catch(e){}
+  if(!inWorld){spawn();camInit=false}
+  inWorld=true;creatorOpen=false;lastKey='';
+  $('cr').hidden=true;$('hud').hidden=false;
+  const hint=$('hint');hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap or hold to walk; approach the glowing markers':'WASD / arrows or tap to move. Approach glowing markers and press E.';
+  hint.hidden=false;hint.style.opacity=1;setTimeout(()=>{hint.style.opacity=0},7000);
+  hud();
+});
+$('dress').addEventListener('click',()=>{creatorOpen=true;keys.clear();target=null;look=[...me.lk];opts();$('cr').hidden=false;hud()});
+
+/* ---------- 主迴圈 ---------- */
+const FR=[1,0,2,0];
+const frameOf=(m,w)=>m?FR[Math.floor(w/9)%4]:0;
+function drawCharAt(x,y,lk,d,f){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y,10,4,0,0,7);ctx.fill();ctx.drawImage(spr(lk,d,f),Math.round(x-16),Math.round(y-46),32,48)}
+function drawTree(x,y){const c=(a,b,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.fill()};ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x+4,y,16,6,0,0,7);ctx.fill();ctx.fillStyle='#6b4a2b';ctx.fillRect(x-4,y-18,8,18);c(x,y-32,19,'#3f8f3a');c(x-9,y-27,12,'#357d31');c(x+7,y-38,11,'#57a84a')}
+function drawCar(c,t){const L=WW+160,p=((t*c.s+c.off)%L)-80,x=c.dir>0?p:WW-p,y=c.y;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-27,y-7,58,24);
+  ctx.fillStyle=c.c;ctx.fillRect(x-29,y-11,58,22);
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-14,y-9,28,18);
+  ctx.fillStyle='#25303d';const f=c.dir>0?1:-1;ctx.fillRect(x+f*14-(f>0?0:8),y-9,8,18);ctx.fillRect(x-f*14-(f>0?8:0),y-8,7,16);
+  ctx.fillStyle='#fff7c2';ctx.fillRect(f>0?x+27:x-29,y-9,2,5);ctx.fillRect(f>0?x+27:x-29,y+4,2,5);
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now2()/1000;
+  // 移動
+  if(inWorld&&!creatorOpen&&!storyLocked){
+    let vx=0,vy=0;for(const k of keys){vx+=KM[k][0];vy+=KM[k][1]}
+    if(vx||vy)target=null;
+    else if(target){const dx=target.x-me.x,dy=target.y-me.y,l=Math.hypot(dx,dy);if(l<4&&!pressing)target=null;else if(l>=4){vx=dx/l;vy=dy/l}}
+    if(vx||vy){
+      const l=Math.hypot(vx,vy);vx/=l;vy/=l;const sp=SPEED*dt,ox=me.x,oy=me.y;
+      if(canStand(me.x+vx*sp,me.y))me.x+=vx*sp;
+      if(canStand(me.x,me.y+vy*sp))me.y+=vy*sp;
+      const mv=Math.hypot(me.x-ox,me.y-oy);me.walk+=mv;me.d=dirOf(vx,vy);me.m=mv>0?1:0;
+      if(target&&mv<sp*.2){stuck+=dt;if(stuck>.4&&!pressing)target=null}else stuck=0;
+    }else me.m=0;
+  }else me.m=0;
+  sendPresence(now);
+  for(const r of R.values()){const dx=r.tx-r.x,dy=r.ty-r.y,l=Math.hypot(dx,dy);if(l>220){r.x=r.tx;r.y=r.ty;r.m=0}else if(l>.5){const s=Math.min(l,SPEED*1.7*dt);r.x+=dx/l*s;r.y+=dy/l*s;r.walk+=s;r.m=1}else r.m=0}
+  // 鏡頭
+  const vw=W/z,vh=H/z;let fx,fy;
+  if(inWorld){fx=me.x;fy=me.y-16}else{const P=PATHS[8],d=(t*28)%P.L;let sg=P.seg[0];for(const s of P.seg)if(d<=s.s+s.l){sg=s;break}fx=sg.a+sg.dx*(d-sg.s);fy=sg.b+sg.dy*(d-sg.s)}
+  const tx=vw>=WW?(WW-vw)/2:Math.max(0,Math.min(WW-vw,fx-vw/2)),ty=vh>=WH?(WH-vh)/2:Math.max(0,Math.min(WH-vh,fy-vh/2));
+  if(!camInit){camX=tx;camY=ty;camInit=true}else{const k=Math.min(1,dt*7);camX+=(tx-camX)*k;camY+=(ty-camY)*k}
+  const s=dpr*z,cx=Math.round(camX*s)/s,cy=Math.round(camY*s)/s;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#3aa3d9';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(s,0,0,s,-cx*s,-cy*s);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(map,0,0);
+   if(window.NormalDayStory?.draw)window.NormalDayStory.draw(ctx,t);
+  for(const c of CARS)drawCar(c,t);
+  const x0=cx-60,x1=cx+vw+60,y0=cy-20,y1=cy+vh+80,E=[];
+  for(const n of NPC){const st=npcState(n,t);if(st.x<x0||st.x>x1||st.y<y0||st.y>y1)continue;E.push({y:st.y,x:st.x,lk:n.lk,d:st.d,f:frameOf(st.m,st.w)})}
+  for(const r of R.values())if(r.x>=x0&&r.x<=x1&&r.y>=y0&&r.y<=y1)E.push({y:r.y,x:r.x,lk:r.lk,d:r.d,f:frameOf(r.m,r.walk)});
+  if(inWorld)E.push({y:me.y,x:me.x,lk:me.lk,d:me.d,f:frameOf(me.m,me.walk),me:1});
+  for(const[a,b]of TREES){const x=(a+.5)*T,y=(b+.8)*T;if(x>=x0&&x<=x1&&y>=y0&&y<=y1+40)E.push({y,x,tree:1})}
+  E.sort((a,b)=>a.y-b.y);
+  for(const e of E)e.tree?drawTree(e.x,e.y):drawCharAt(e.x,e.y,e.lk,e.d,e.f);
+  if(inWorld){const by=me.y-58+Math.sin(t*5)*2;ctx.fillStyle='#ff7a1a';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(me.x-6,by-8);ctx.lineTo(me.x+6,by-8);ctx.lineTo(me.x,by);ctx.closePath();ctx.stroke();ctx.fill()}
+  if(target&&inWorld&&!creatorOpen){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(target.x,target.y,9,4,0,0,7);ctx.stroke()}
+  // 預覽
+  if(creatorOpen){const d=[0,2,3,1][Math.floor(t/1.4)%4];pv.clearRect(0,0,16,24);drawChar(pv,look,d,FR[Math.floor(t*6)%4])}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+<script src="story.js"></script>
+</body>
+</html>
