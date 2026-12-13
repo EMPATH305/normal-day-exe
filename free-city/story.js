@@ -27,11 +27,36 @@ const cleanCity=()=>({version:1,epoch:0,events:[]});
 const safeEvent=e=>e&&typeof e.id==='string'&&e.id.length<100&&typeof e.message==='string'&&e.message.length<220&&Number.isFinite(e.gain)&&e.gain>=0&&e.gain<=20&&Number.isFinite(e.time);
 function normalize(v){return v&&v.version===1&&Number.isFinite(v.epoch)&&Array.isArray(v.events)?{version:1,epoch:v.epoch,events:v.events.filter(safeEvent).slice(-30)}:cleanCity()}
 function readCity(){try{return normalize(JSON.parse(localStorage.getItem(CITY_KEY)))}catch{return cleanCity()}}
-let city=readCity(),channel=null;
+let city=readCity(),channel=null,cloudRef=null,cloudActive=false;
 try{channel=new BroadcastChannel(BC_KEY);channel.onmessage=e=>syncCity(e.data)}catch{}
-function syncCity(v){const incoming=normalize(v);if(incoming.epoch<city.epoch)return;if(incoming.epoch>city.epoch){city=incoming;updateHUD();return}const all=new Map(city.events.map(e=>[e.id,e]));incoming.events.forEach(e=>all.set(e.id,e));const ev=[...all.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id)).slice(-30);if(city.events.map(e=>e.id).join('|')===ev.map(e=>e.id).join('|'))return;city={...city,events:ev};try{localStorage.setItem(CITY_KEY,JSON.stringify(city))}catch{};updateHUD()}
+function syncCity(v){if(cloudRef)return;const incoming=normalize(v);if(incoming.epoch<city.epoch)return;if(incoming.epoch>city.epoch){city=incoming;updateHUD();return}const all=new Map(city.events.map(e=>[e.id,e]));incoming.events.forEach(e=>all.set(e.id,e));const ev=[...all.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id)).slice(-30);if(city.events.map(e=>e.id).join('|')===ev.map(e=>e.id).join('|'))return;city={...city,events:ev};try{localStorage.setItem(CITY_KEY,JSON.stringify(city))}catch{};updateHUD()}
 addEventListener('storage',e=>{if(e.key===CITY_KEY)syncCity(readCity())});
 function publish(){try{localStorage.setItem(CITY_KEY,JSON.stringify(city))}catch{};try{channel?.postMessage(city)}catch{};updateHUD()}
+
+function connectOnlineIncidents(){
+ const online=window.FreeCityOnline;
+ if(!online?.ready||cloudRef)return;
+ cloudRef=online.eventsRef;
+ const query=cloudRef.orderByChild('time').limitToLast(30);
+ query.on('value',snap=>{
+   const events=[];
+   snap.forEach(child=>{
+     const v=child.val();
+     const e={id:child.key,message:v?.message,gain:v?.gain,time:v?.time};
+     if(safeEvent(e))events.push(e);
+   });
+   city={version:1,epoch:0,events:events.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id)).slice(-30)};
+   cloudActive=true;
+   updateHUD();
+   if(active==='report')renderReport();
+ },err=>{
+   console.error('Online incident subscription failed:',err);
+   cloudRef=null;cloudActive=false;
+   toast('CITY NETWORK ERROR: unable to read shared events. Check Firebase database rules.');
+ });
+}
+addEventListener('freecity:auth-ready',connectOnlineIncidents);
+
 const score=()=>Math.min(100,city.events.reduce((n,e)=>n+e.gain,0));
 const level=()=>score()<25?0:score()<55?1:score()<85?2:3;
 function freshPerson(){return{clues:[],visits:[],choices:{},asked:0,feedback:''}}
@@ -53,9 +78,18 @@ function updateHUD(){const t=level(),s=score();if(!B.snapshot().ready){marker.st
  document.body.classList.toggle('nd-strange',t>0);document.body.classList.toggle('nd-very-strange',t>=2);
  if(t>lastSeenLevel){toast(broadcasts[t]);lastSeenLevel=t} else lastSeenLevel=t;
 }
-function addEvent(zone,kind,message){const current=readCity();if(current.epoch>city.epoch)city=current;
- else if(current.epoch===city.epoch){const m=new Map(city.events.map(e=>[e.id,e]));current.events.forEach(e=>m.set(e.id,e));city.events=[...m.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id)).slice(-30)}
+function addEvent(zone,kind,message){
  const gain=kind==='question'?15:10;
+ const display=zone.title+': '+message;
+ if(cloudRef&&window.FreeCityOnline?.uid){
+   cloudRef.push().set({uid:window.FreeCityOnline.uid,zone:zone.id,kind,message:display,gain,time:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{
+     console.error('Cannot publish public incident:',e);
+     toast('CITY NETWORK ERROR: cannot publish this incident. Check Firebase rules.');
+   });
+   return;
+ }
+ const current=readCity();if(current.epoch>city.epoch)city=current;
+ else if(current.epoch===city.epoch){const m=new Map(city.events.map(e=>[e.id,e]));current.events.forEach(e=>m.set(e.id,e));city.events=[...m.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id)).slice(-30)}
  city.events.push({id:uid+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),message:zone.title+': '+message,gain,time:Date.now()});city.events=city.events.slice(-30);publish();}
 function openZone(id){const zone=ZONES.find(z=>z.id===id);if(!zone)return;active=id;person.feedback='';savePerson();focusBefore=document.activeElement;B.pause(true);modal.hidden=false;
  if(!person.visits.includes(id)){person.visits.push(id);savePerson()}updateHUD();renderModal();setTimeout(()=>modal.querySelector('.nd-close')?.focus(),0);}
@@ -75,13 +109,13 @@ function renderReport(){const s=score(),q=person.asked,unusual=Object.values(per
  '<p class="nd-intro">'+esc(story)+'</p><div class="nd-panel"><strong>PERSONAL REPORT</strong><p>Locations visited: '+person.visits.length+'/4 · Questions asked: '+q+' · Unusual choices: '+unusual+'</p><strong>SHARED CITY</strong><div class="nd-meter"><span style="width:'+s+'%"></span></div><p>'+city.events.length+' recorded incidents · '+s+'% instability</p><p>'+esc(broadcasts[level()])+'</p></div>'+
  '<div class="nd-subtitle">LATEST PUBLIC INCIDENTS</div><ul class="nd-log">'+(city.events.length?city.events.slice(-5).reverse().map(e=>'<li>'+esc(e.message)+'</li>').join(''):'<li>No incidents. The city is delighted.</li>')+'</ul>'+
  '<p class="nd-intro"><strong>Was that really your choice?</strong> If everyone follows a script, who decides what is normal?</p>'+
- '<div class="nd-actions"><button class="nd-btn primary" data-story="close">RETURN TO THE CITY</button><button class="nd-btn" data-story="restart">START ANOTHER DAY</button><button class="nd-btn" data-story="reset-city">RESET CITY LAB</button></div>'+
- '<div class="nd-foot"><span>Local demo: city events sync only between tabs in the same browser.</span></div>';
+ '<div class="nd-actions"><button class="nd-btn primary" data-story="close">RETURN TO THE CITY</button><button class="nd-btn" data-story="restart">START ANOTHER DAY</button>'+(cloudRef?'':'<button class="nd-btn" data-story="reset-city">RESET CITY LAB</button>')+'</div>'+
+ '<div class="nd-foot"><span>'+(cloudRef?'ONLINE CITY: incidents are shared across devices in this room.':'LOCAL DEMO: incident sync works between tabs on this browser.')+'</span></div>';
 }
 modal.addEventListener('click',e=>{if(e.target===modal){close();return}const b=e.target.closest('[data-story]');if(!b)return;const action=b.dataset.story,id=b.dataset.id;
  if(action==='close'){close();return}
  if(action==='restart'){person=freshPerson();savePerson();close();return}
- if(action==='reset-city'){if(!confirm('Clear shared incidents for all tabs in this browser?'))return;city={version:1,epoch:Math.max(Date.now(),city.epoch+1),events:[]};publish();renderModal();return}
+ if(action==='reset-city'){if(cloudRef){toast('Online city incidents cannot be reset from a player browser.');return}if(!confirm('Clear shared incidents for all tabs in this browser?'))return;city={version:1,epoch:Math.max(Date.now(),city.epoch+1),events:[]};publish();renderModal();return}
  const z=ZONES.find(v=>v.id===active);if(!z)return;
  if(action==='inspect'){const c=z.clues.find(v=>v[0]===id);if(!c)return;if(!person.clues.includes(z.id+'/'+c[0]))person.clues.push(z.id+'/'+c[0]);person.feedback=c[2];savePerson();renderModal()}
  if(action==='choose'){if(person.choices[z.id])return;const c=z.choices[Number(id)];if(!c)return;person.choices[z.id]=c[1];if(c[1]==='question')person.asked++;person.feedback=c[2];savePerson();if(c[1]!=='routine')addEvent(z,c[1],c[2]);renderModal()}
@@ -92,5 +126,5 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();c
 window.NormalDayStory={draw(ctx,t){if(!B.snapshot().ready)return;for(const z of ZONES){const r=9+Math.sin(t*3)*2;ctx.save();ctx.translate(z.x,z.y-28);ctx.fillStyle='rgba(255,255,255,.8)';ctx.strokeStyle='#1d2433';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f1c45e';ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,0);ctx.lineTo(0,r);ctx.lineTo(-r,0);ctx.closePath();ctx.fill();ctx.restore()}}};
 function tick(){if(!active){const p=B.snapshot();let closest=null,dist=Infinity;if(p.ready){for(const z of ZONES){const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<112&&d<dist){closest=z;dist=d}}}near=closest;marker.style.display=near?'block':'none';if(near)marker.textContent='✦ INTERACT · '+near.title+' [E]';}
  if(++frame%12===0)updateHUD();requestAnimationFrame(tick)}
-updateHUD();tick();
+connectOnlineIncidents();updateHUD();tick();
 })();
