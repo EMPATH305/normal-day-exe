@@ -426,7 +426,7 @@ function enterRoom(Q){me.room=Q.i;me.x=Q.doorX;me.y=Q.exitY-24;me.d=3;target=nul
 function exitRoom(){const Q=ROOMS[me.room],d=doorOf(Q.b);me.room=-1;me.x=d.x;me.y=d.y+18;me.d=0;target=null;pressing=false;camInit=false;fade=1;SFX.door()}
 function doorCheck(vx,vy){
   if(me.room>=0){const Q=ROOMS[me.room];if(vy>0&&Math.abs(me.x-Q.doorX)<20&&me.y>Q.exitY-16){exitRoom();return true}return false}
-  if(vy<0)for(const Q of ROOMS){const d=doorOf(Q.b);if(Math.abs(me.x-d.x)<18&&me.y>=d.y&&me.y<d.y+16){enterRoom(Q);return true}}
+  if(vy<0)for(const Q of ROOMS){if(Q.void&&window.RealCityWorld?.enabled&&!window.RealCityWorld.canEnterOther())continue;const d=doorOf(Q.b);if(Math.abs(me.x-d.x)<18&&me.y>=d.y&&me.y<d.y+16){enterRoom(Q);return true}}
   return false;
 }
 function drawDoorTags(){
