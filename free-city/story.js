@@ -57,7 +57,7 @@ function addEvent(zone,kind,message){const current=readCity();if(current.epoch>c
  else if(current.epoch===city.epoch){const m=new Map(city.events.map(e=>[e.id,e]));current.events.forEach(e=>m.set(e.id,e));city.events=[...m.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id)).slice(-30)}
  const gain=kind==='question'?15:10;
  city.events.push({id:uid+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),message:zone.title+': '+message,gain,time:Date.now()});city.events=city.events.slice(-30);publish();}
-function openZone(id){const zone=ZONES.find(z=>z.id===id);if(!zone)return;active=id;focusBefore=document.activeElement;B.pause(true);modal.hidden=false;
+function openZone(id){const zone=ZONES.find(z=>z.id===id);if(!zone)return;active=id;person.feedback='';savePerson();focusBefore=document.activeElement;B.pause(true);modal.hidden=false;
  if(!person.visits.includes(id)){person.visits.push(id);savePerson()}updateHUD();renderModal();setTimeout(()=>modal.querySelector('.nd-close')?.focus(),0);}
 function close(){active=null;modal.hidden=true;B.pause(false);updateHUD();if(focusBefore&&focusBefore.isConnected)focusBefore.focus()}
 function renderModal(){const z=ZONES.find(x=>x.id===active);if(active==='report')return renderReport();if(!z)return;
