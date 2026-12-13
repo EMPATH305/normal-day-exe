@@ -1,0 +1,40 @@
+/* One continuous pixel world; these are object close-ups, not a separate game. */
+#lifeOverlay,#lifeFrame{display:none!important}
+#lifeOpen{font-size:13px}
+#worldLifeHUD{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:10px;z-index:7;pointer-events:none;padding:8px 11px;border:2px solid #223f3e;border-radius:10px;background:#fffdf7ea;color:#20343d;font:700 12px/1.5 ui-monospace,monospace;box-shadow:2px 2px 0 #20343d;max-width:min(270px,70vw)}
+#worldLifeHUD small{display:block;color:#6a7e7c;font-weight:500}
+#worldLifeInspect{position:fixed;left:50%;bottom:max(76px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:18;padding:10px 16px;min-width:112px;min-height:46px;border:2px solid #223b39;border-radius:13px;background:#fffdf7;color:#203837;font-size:14px;font-weight:800;box-shadow:3px 4px 0 #203837}
+#worldLifeInspect[hidden],#worldLifePanel[hidden]{display:none!important}
+#worldLifePanel{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(9,22,28,.59);padding:14px;overscroll-behavior:contain}
+#worldLifePanel .wl-card{width:min(590px,100%);max-height:min(750px,calc(100dvh - 32px));display:flex;flex-direction:column;background:#fffaf0;color:#203039;border:3px solid #23383d;border-radius:18px;box-shadow:8px 9px 0 #101e23;overflow:hidden}
+#worldLifePanel .wl-top{padding:15px 17px;background:#e5ece3;border-bottom:2px solid #23383d;display:flex;justify-content:space-between;align-items:center;gap:14px}
+#worldLifePanel .wl-tag{font:700 10px ui-monospace,monospace;letter-spacing:1.6px;color:#436c64}
+#worldLifePanel h2{font-size:22px;margin:4px 0 0}
+#worldLifePanel .wl-close{font:800 19px system-ui,sans-serif;border:2px solid #23383d;border-radius:10px;background:#fff;padding:6px 13px;min-height:42px}
+#worldLifePanel .wl-body{padding:20px;overflow:auto;font:15px/1.7 system-ui,sans-serif}
+#worldLifePanel p{margin:0 0 15px}
+#worldLifePanel .wl-copy{padding:15px 16px;border-left:4px solid #879b88;background:#f0eee3;margin:0 0 16px}
+#worldLifePanel .wl-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+#worldLifePanel .wl-btn{border:2px solid #24393c;background:#fffdf7;padding:12px 15px;min-height:46px;border-radius:10px;color:#293838;font-weight:700;font-size:14px;text-align:left;cursor:pointer}
+#worldLifePanel .wl-btn:hover{background:#e0ece2}
+#worldLifePanel .wl-btn:focus-visible,#worldLifeInspect:focus-visible{outline:3px solid #e58e4b;outline-offset:2px}
+#worldLifePanel input[type=text]{border:2px solid #455d5d;border-radius:8px;padding:11px;font:inherit;width:100%;max-width:100%}
+#worldLifePanel .wl-note{font-size:12px;color:#617877}
+#worldLifePanel .wl-scratch{background:#f1ede0;border:2px dashed #a0a396;min-height:130px;position:relative;padding:20px;display:grid;place-items:center;margin:12px 0;border-radius:8px;touch-action:none;user-select:none}
+#worldLifePanel .wl-scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#worldLifePanel .wl-clue{font:800 19px ui-monospace,monospace;color:#324c45;text-align:center}
+#worldLifePanel .wl-scene{font-family:ui-monospace,monospace;background:#152a29;color:#daece6;padding:17px;border-radius:9px;white-space:pre-wrap;line-height:1.8;margin:10px 0}
+#worldLifePanel .wl-mini{font-size:12px;color:#687c76}
+#worldLifePanel .wl-hidden-space{background:#111d27;color:#d2e2dc;padding:16px;border-radius:7px;margin:10px 0}
+#worldLifePanel .wl-recursive{border:2px solid #738d88;padding:12px;margin:8px 0}
+#worldLifePanel .wl-recursive>div{border:1px solid #b8cfc7;padding:11px;margin:8px}
+#worldLifePanel [draggable=true]{cursor:grab;touch-action:none}
+#worldLifePanel .wl-drink{display:inline-grid;place-items:center;background:#c3ded1;border:2px solid #5c8179;border-radius:8px;width:110px;height:105px;font-size:43px}
+#worldLifePanel .wl-target{display:inline-grid;place-items:center;min-height:110px;border:2px dashed #7e9292;background:#dfe8e5;border-radius:9px;flex:1;min-width:150px}
+#worldLifePanel .wl-flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#worldLifePanel .wl-secrets{font-size:12px;color:#6f8178;margin:8px 0}
+#worldLifePanel .wl-eraser{font-size:38px}
+#worldLifePanel .wl-scan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#worldLifePanel .wl-scan button{min-height:74px;text-align:left}
+@media(max-width:600px){#worldLifeHUD{font-size:11px;top:calc(max(10px,env(safe-area-inset-top)) + 56px);max-width:48vw}#worldLifePanel .wl-card{max-height:calc(100dvh - 26px)}#worldLifePanel .wl-body{padding:13px}#worldLifePanel .wl-top{padding:10px 13px}#worldLifePanel h2{font-size:18px}#worldLifePanel .wl-actions{grid-template-columns:1fr}#worldLifeInspect{bottom:max(85px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#worldLifePanel *{scroll-behavior:auto!important;transition:none!important}}
