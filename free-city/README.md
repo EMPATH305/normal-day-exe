@@ -19,15 +19,23 @@ This combines a teammate's uploaded **自由城** pixel-world prototype with the
 
 Players' unusual/question choices increase the city's shared instability and change municipal announcements. Tabs of the **same browser profile and same origin** can share city incident records via `BroadcastChannel` and `localStorage`. The individual player's story choices stay in that tab's `sessionStorage` to prevent duplicate submission on reload.
 
-## Multiplayer status
+## Online multiplayer (Firebase Realtime Database)
 
-The teammate's original optional **Firebase Realtime Database** player-position code remains included but has **placeholder settings**. Without actual Firebase setup, movement is local and no other live players appear across devices. Also, story city events currently synchronize only between tabs in the same browser; they are **not** backed by Firebase. The stated 30-player cap in the source is client-side and should not be relied upon for an enforceable occupancy cap.
+**Firebase multiplayer is now implemented, but disabled until you configure your own Firebase project.**
 
-Do not deploy with an unrestricted publicly-writable Realtime Database. Real online multiplayer will need database security rules, per-session permissions and validated rate limits.
+Follow **[FIREBASE_SETUP.md](./FIREBASE_SETUP.md)** for the exact Firebase Console steps and the security rules in [firebase.database.rules.json](./firebase.database.rules.json). Edit the public web app identifiers in [firebase-config.js](./firebase-config.js). Never put a service-account JSON/private key in the repository.
+
+Once the config, Anonymous Authentication and secured Realtime Database are enabled:
+
+- Players who enter the same room are visible to each other and move in near real time.
+- `onDisconnect().remove()` cleans up presence after a player leaves.
+- Odd/question choices publish shared incident events; everyone in the room sees the city's instability change.
+- The original tab-only city synchronization remains a solo-mode fallback.
+- **The advertised 30-player count is only advisory, not a server-enforced capacity limit.** The rules validate identity/data, but do not include anti-spam throttling, invitations or App Check. For a three-person private test this is acceptable; for a public launch add stronger controls.
 
 ## Testing
 
-Run with a static HTTP server (e.g. `python3 -m http.server 8000` in repo root), then open `/free-city/`. Test avatar creation, movement, four hotspots, clue investigation, actions, report, repeat visits, tab syncing and phone UI. This version has passed JavaScript syntax and source-integrity checks; full real-browser and cross-device acceptance testing is still outstanding.
+Run with a static HTTP server (e.g. `python3 -m http.server 8000` in repo root), then open `/free-city/`. Test avatar creation, movement, four hotspots, clue investigation, actions, report, repeat visits, tab syncing and phone UI. JavaScript syntax and source-integrity checks have passed. **Actual Firebase multiplayer connectivity requires your Firebase configuration and remains untested on separate devices.**
 
 ## Attribution
 
