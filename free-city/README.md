@@ -1,42 +1,38 @@
-# NORMAL DAY.exe × FREE CITY — playable integration
+# REAL CITY — Unified pixel city + first-person daily life
 
-This combines a teammate's uploaded **自由城** pixel-world prototype with the original NORMAL DAY.exe's absurdist investigations and choice-driven story.
+This directory is the **single playable game**. The standalone first-person prototype is now an in-game layer at `free-city/life/`. The home URL and old `/real-city/` route both enter this unified experience.
 
-## Routes
+### One continuous player journey
 
-- `free-city/index.html`: integrated playable version (English interface; avatar creator, NPCs, pixel map, conversations, municipal incidents, end-of-day report)
-- `free-city/original.html`: untouched copy of teammate's original submitted HTML
-- `index.html`: existing NORMAL DAY.exe solo experience, intentionally preserved
-- `experiments/shared-city.html`: earlier independent shared-city lab, intentionally preserved
+1. Choose avatar → enter the Firebase multiplayer pixel city.
+2. First visit opens your 07:30 first-person residence, beginning the scripted day.
+3. **RETURN TO THE CITY** reopens the same top-down map and avatar. Firebase presence remains connected.
+4. **MY LIFE** resumes the day. At café/bank/park/beach, **E → STEP INSIDE THIS PLACE** goes directly to breakfast / market / campus / rest.
+5. Daily narrative choices and discoveries persist via localStorage independently of other players.
+6. Erasing the order slip, tearing the book, using the fictional portal and washing the work badge publish key incidents to the shared city when Firebase Authentication is connected.
 
-## Controls
+The first-person layer is unloaded when closed to avoid two active animation engines. Your narrative save is retained on the same origin.
 
-1. Create a character and select **ENTER FREE CITY**.
-2. Use WASD / arrow keys or click/touch to walk.
-3. Approach a **gold diamond** in front of the café, bank, the park fountain, or the beach.
-4. Press **E** or tap the **INTERACT** button to inspect three clues and make a choice.
-5. Visit at least two areas and click **FILE DAY REPORT** to see the ending.
+### Multiplayer
 
-Players' unusual/question choices increase the city's shared instability and change municipal announcements. Tabs of the **same browser profile and same origin** can share city incident records via `BroadcastChannel` and `localStorage`. The individual player's story choices stay in that tab's `sessionStorage` to prevent duplicate submission on reload.
+- Anonymous Auth + secured Realtime Database with synchronized avatar locations and appearance.
+- Shared municipal incidents and status updated from world choices and first-person discoveries.
+- `onDisconnect` cleanup, with a legacy-rules compatibility path.
+- The `/free-city/` route requires your `firebase-config.js`. See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md).
+- Not a fully synchronized 3D multiplayer narrative; personal scene state stays local.
 
-## Online multiplayer (Firebase Realtime Database)
+### Controls
 
-**Firebase multiplayer is now implemented, but disabled until you configure your own Firebase project.**
+- Pixel city: WASD, arrows or touchscreen; **E / INTERACT** opens nearby venue dialogue; **MY LIFE** opens the first-person daily routine.
+- Daily life: click/tap scene objects, drag/scratch puzzle surfaces, use the phone schedule and revisit previous stops. **RETURN TO THE CITY** is always available.
+- Most hidden clues are unmarked. No required awakening meter or overt puzzle instruction.
 
-Follow **[FIREBASE_SETUP.md](./FIREBASE_SETUP.md)** for the exact Firebase Console steps and the security rules in [firebase.database.rules.json](./firebase.database.rules.json). Edit the public web app identifiers in [firebase-config.js](./firebase-config.js). Never put a service-account JSON/private key in the repository.
+### Original work and backups
 
-Once the config, Anonymous Authentication and secured Realtime Database are enabled:
+- The teammate's source remains `free-city/original.html`.
+- Archived single-player versions remain in `real-city/legacy.html` and `archive/normal-day-original.html`.
+- Source check: `node scripts/check-firebase-integration.mjs && node scripts/check-real-city.mjs`.
 
-- Players who enter the same room are visible to each other and move in near real time.
-- `onDisconnect().remove()` cleans up presence after a player leaves.
-- Odd/question choices publish shared incident events; everyone in the room sees the city's instability change.
-- The original tab-only city synchronization remains a solo-mode fallback.
-- **The advertised 30-player count is only advisory, not a server-enforced capacity limit.** The rules validate identity/data, but do not include anti-spam throttling, invitations or App Check. For a three-person private test this is acceptable; for a public launch add stronger controls.
+### Limitations
 
-## Testing
-
-Run with a static HTTP server (e.g. `python3 -m http.server 8000` in repo root), then open `/free-city/`. Test avatar creation, movement, four hotspots, clue investigation, actions, report, repeat visits, tab syncing and phone UI. JavaScript syntax and source-integrity checks have passed. **Actual Firebase multiplayer connectivity requires your Firebase configuration and remains untested on separate devices.**
-
-## Attribution
-
-Pixel map, character generator and NPC motion are preserved from the teammate's uploaded `index 2.html`. Narrative scenes, incident system, dialogue overlay, and report are added for the NORMAL DAY.exe collaborative integration. Independent classroom fan project inspired by *Free Guy* (2021), not affiliated with the film.
+The perspective scenes use 2D SVG illustrations rather than free-moving 3D and simulate other NPCs' behavior in THE OTHER SIDE. Genuine cross-device testing and mobile gesture validation should be repeated after integrating both modes.
