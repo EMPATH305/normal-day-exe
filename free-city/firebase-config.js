@@ -7,11 +7,11 @@
  */
 window.FREE_CITY_FIREBASE = {
   config: {
-    apiKey: "PASTE_YOUR_FIREBASE_WEB_API_KEY",
+    apiKey: "AIzaSyBrH-sXRB16dpbhEcJYoPCJiimCR8XFP5A",
     authDomain: "normal-day-free-city.firebaseapp.com",
     databaseURL: "https://normal-day-free-city-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "normal-day-free-city",
-    appId: "PASTE_YOUR_APP_ID"
+    appId: "1:1031450317640:web:14e807b69481e8d8b997d"
   },
   room: "classroom-test"
 };
