@@ -110,6 +110,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 const T=32,MW=64,MH=44,WW=MW*T,WH=MH*T,CAP=30,SPEED=84;
@@ -574,48 +576,66 @@ const up=()=>{pressing=false};cv.addEventListener('pointerup',up);cv.addEventLis
 
 function spawn(){for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=(4.2+Math.random()*.6)*T,x=FX*T+Math.cos(a)*r,y=FY*T+Math.sin(a)*r;if(canStand(x,y)){me.x=x;me.y=y;return}}me.x=33.5*T;me.y=29*T}
 
-/* ====== Firebase 設定：把 Firebase 給你的設定貼在這裡 ====== */
-const FIREBASE_CONFIG={
-  apiKey:"貼上你的 apiKey",
-  authDomain:"",
-  databaseURL:"",
-  projectId:"",
-  appId:""
-};
-/* ============================================================ */
-let net=null,connected=false,offset=0;const R=new Map();
-const myId=Math.random().toString(36).slice(2,12),myKey=myId;
+/* Firebase classroom network: see firebase-config.js and database rules. */
+const SETTINGS=window.FREE_CITY_FIREBASE||{},FIREBASE_CONFIG=SETTINGS.config||{};
+const ROOM_ID=/^[a-z0-9-]{3,32}$/.test(SETTINGS.room||'')?SETTINGS.room:'classroom-test';
+const configured=!!(FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.startsWith('PASTE')&&FIREBASE_CONFIG.databaseURL&&!FIREBASE_CONFIG.databaseURL.includes('PASTE'));
+let net=null,connected=false,offset=0,netError='';
+const R=new Map(),myId=Math.random().toString(36).slice(2,12),myKey=myId;
 const now2=()=>Date.now()+offset;
-const validP=s=>s&&Array.isArray(s.lk)&&s.lk.length===3&&[1,2,2].every((mx,i)=>Number.isInteger(s.lk[i])&&s.lk[i]>=0&&s.lk[i]<=mx)&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&s.x>=0&&s.x<=WW&&s.y>=0&&s.y<=WH2&&[0,1,2,3].includes(s.d)&&(s.z==null||(Number.isFinite(s.z)&&s.z>=0&&s.z<=800))&&(s.r==null||(Number.isFinite(s.r)&&Math.abs(s.r)<200))&&(s.h==null||(Number.isInteger(s.h)&&s.h>=0&&s.h<=3))&&(s.fe==null||(Number.isInteger(s.fe)&&s.fe>=0&&s.fe<=3));
+const online=window.FreeCityOnline={ready:false,connected:false,uid:null,room:ROOM_ID,eventsRef:null};
+const validP=s=>s&&typeof s.uid==='string'&&Array.isArray(s.lk)&&s.lk.length===3&&[1,2,2].every((mx,i)=>Number.isInteger(s.lk[i])&&s.lk[i]>=0&&s.lk[i]<=mx)&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&s.x>=0&&s.x<=WW&&s.y>=0&&s.y<=WH2&&[0,1,2,3].includes(s.d)&&(s.z==null||(Number.isFinite(s.z)&&s.z>=0&&s.z<=800))&&(s.r==null||(Number.isFinite(s.r)&&Math.abs(s.r)<200))&&(s.h==null||(Number.isInteger(s.h)&&s.h>=0&&s.h<=3));
 function hud(){
   const n=R.size+(inWorld?1:0);
   $('dot').classList.toggle('on',connected);
-  $('cnt').textContent=net?(connected?`ONLINE ${n} / ${CAP}`:'CONNECTING…'):'SOLO MODE';
-  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=net?(connected?`${R.size} other citizens in town`:'Connecting to Free City…'):'Firebase not configured — solo play available';
+  $('cnt').textContent=!configured?'SOLO MODE':netError?'NETWORK ERROR':connected?'ONLINE '+n+' / '+CAP:'CONNECTING…';
+  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=!configured?'Firebase not configured — solo play available':netError?'Firebase: '+netError:connected?'CONNECTED · '+R.size+' other citizens in this room':'Connecting to Free City…';
 }
-(function(){
-  try{
-    if(!window.firebase||!FIREBASE_CONFIG.databaseURL||FIREBASE_CONFIG.apiKey.includes('貼上')){hud();return}
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const db=firebase.database(),players=db.ref('freecity/players');
-    net={players,me:players.child(myId),city:db.ref('freecity/city')};
-    db.ref('.info/serverTimeOffset').on('value',s=>{offset=Number(s.val())||0});
-    db.ref('.info/connected').on('value',s=>{connected=!!s.val();if(connected){net.me.onDisconnect().remove();lastKey=''}hud()});
-    const up=s=>{if(s.key===myId)return;const v=s.val();if(!validP(v))return;let r=R.get(s.key);if(!r){r={x:v.x,y:v.y,walk:0,m:0,z:0,rot:0,id:s.key,fresh:1};R.set(s.key,r)}r.tx=v.x;r.ty=v.y;r.d=v.d;r.lk=[v.lk[0],v.lk[1],v.lk[2]];r.tz=v.z||0;r.trot=v.r||0;r.k=v.k?1:0;r.h=v.h|0;r.fe=v.fe|0;r.pa=v.pa?1:0;remoteExtra(r,v);r.seen=Number(v.t)||now2();hud()};
-    players.on('child_added',up);players.on('child_changed',up);
-    players.on('child_removed',s=>{R.delete(s.key);hud()});
-    addEventListener('pagehide',()=>{net.me.remove()});
-    setInterval(()=>{let ch=0;for(const[k,r]of R)if(now2()-r.seen>20000){R.delete(k);ch=1}if(ch)hud()},2000);
-  }catch(e){net=null}
-  hud();
-})();
+function failNet(e){
+  netError=(e&&e.code)||((e&&e.message)||String(e)).slice(0,110);
+  connected=false;online.connected=false;hud();console.error('Free City multiplayer:',e);
+}
 let lastKey='',lastSent=0;
-function sendPresence(ms){
-  if(!net||!connected||!inWorld||ms-lastSent<66)return;
-  const p={lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt,fe:me.fe|0,pa:pigAtk?1:0,em:me.em|0,es:me.es|0,ph:me.ph,ps:me.ps|0,pu:me.pu},k=JSON.stringify(p);
-  if(k===lastKey&&ms-lastSent<5000)return;
-  lastKey=k;lastSent=ms;net.me.set({...p,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+function sendPresence(ms,force=false){
+  if(!net||!connected||!inWorld||(!force&&ms-lastSent<250))return;
+  const p={uid:online.uid,lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt,fe:me.fe|0,pa:pigAtk?1:0,em:me.em|0,es:Math.max(0,me.es|0),ph:me.ph|0,ps:Math.max(0,me.ps|0),pu:me.pu||null},key=JSON.stringify(p);
+  if(!force&&key===lastKey&&ms-lastSent<5000)return;
+  lastKey=key;lastSent=ms;
+  net.me.set({...p,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{lastKey='';failNet(e)});
 }
+(function initFirebase(){
+  if(!configured){hud();return}
+  if(!window.firebase||typeof firebase.auth!=='function'){failNet(new Error('Firebase SDK did not load. Check internet connection.'));return}
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    firebase.auth().signInAnonymously().then(credential=>{
+      const db=firebase.database(),base=db.ref('freecity/rooms/'+ROOM_ID);
+      const players=base.child('players');net={players,me:players.child(myId)};
+      online.uid=credential.user.uid;online.eventsRef=base.child('events');online.ready=true;
+      window.dispatchEvent(new Event('freecity:auth-ready'));
+      const up=s=>{
+        if(s.key===myId)return;
+        const v=s.val();if(!validP(v))return;
+        let r=R.get(s.key);if(!r){r={x:v.x,y:v.y,walk:0,m:0,z:0,rot:0,id:s.key,fresh:1};R.set(s.key,r)}
+        r.tx=v.x;r.ty=v.y;r.d=v.d;r.lk=[...v.lk];r.tz=v.z||0;r.trot=v.r||0;r.k=v.k?1:0;r.h=v.h|0;r.fe=v.fe|0;r.pa=v.pa?1:0;remoteExtra(r,v);r.seen=Number(v.t)||now2();hud();
+      };
+      players.on('child_added',up,failNet);players.on('child_changed',up,failNet);
+      players.on('child_removed',s=>{R.delete(s.key);hud()},failNet);
+      db.ref('.info/serverTimeOffset').on('value',s=>{offset=Number(s.val())||0});
+      db.ref('.info/connected').on('value',async s=>{
+        if(!s.val()){connected=false;online.connected=false;hud();return}
+        try{
+          await net.me.onDisconnect().remove();
+          connected=true;online.connected=true;netError='';lastKey='';hud();
+          if(inWorld)sendPresence(performance.now(),true);
+        }catch(e){failNet(e)}
+      });
+      addEventListener('pagehide',()=>{if(net)net.me.remove().catch(()=>{})});
+      setInterval(()=>{let changed=false;for(const[k,r]of R)if(now2()-r.seen>25000){R.delete(k);changed=true}if(changed)hud()},2000);
+      hud();
+    }).catch(failNet);
+  }catch(e){failNet(e)}
+})();
 
 /* ---------- 音效（Web Audio 即時合成，不需要音檔） ---------- */
 let AC=null,master=null,NB=null,CUR='ui';const BUS={};
