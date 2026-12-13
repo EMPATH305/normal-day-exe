@@ -595,10 +595,12 @@ function failNet(e){
   netError=(e&&e.code)||((e&&e.message)||String(e)).slice(0,110);
   connected=false;online.connected=false;hud();console.error('Free City multiplayer:',e);
 }
-let lastKey='',lastSent=0;
+let lastKey='',lastSent=0,presenceCompatibilityMode=false;
 function sendPresence(ms,force=false){
   if(!net||!connected||!inWorld||(!force&&ms-lastSent<250))return;
-  const p={uid:online.uid,lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt,fe:me.fe|0,pa:pigAtk?1:0,em:me.em|0,es:Math.max(0,me.es|0),ph:me.ph|0,ps:Math.max(0,me.ps|0),pu:me.pu||null},key=JSON.stringify(p);
+  const basic={uid:online.uid,lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt};
+  const extended={...basic,fe:me.fe|0,pa:pigAtk?1:0,em:me.em|0,es:Math.max(0,me.es|0),ph:me.ph|0,ps:Math.max(0,me.ps|0),pu:me.pu||null};
+  const p=presenceCompatibilityMode?basic:extended,key=JSON.stringify(p);
   if(!force&&key===lastKey&&ms-lastSent<5000)return;
   lastKey=key;lastSent=ms;
   net.me.set({...p,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{lastKey='';failNet(e)});
