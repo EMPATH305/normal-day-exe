@@ -202,7 +202,7 @@ const solid=new Uint8Array(MW*MH);
 for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(kind(x,y)=='w'||Math.hypot(x+.5-FX,y+.5-FY)<2.6)solid[y*MW+x]=1}
 for(const b of BLD)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)solid[y*MW+x]=1;
 for(const[x,y]of TREES)solid[y*MW+x]=1;
-for(let x=50;x<54;x++)solid[16*MW+x]=1; // 加油島
+// The former forecourt is a public dining patio; no invisible petrol-island collision.
 function blocked(px,py){const x=Math.floor(px/T),y=Math.floor(py/T);if(x<0||y<0||x>=MW)return true;if(y>=IY0)return y>=IY0+IH||isol[(y-IY0)*MW+x]===1;return y>=MH||solid[y*MW+x]==1}
 function canStand(x,y){return!(blocked(x-7,y-5)||blocked(x+7,y-5)||blocked(x-7,y)||blocked(x+7,y))}
 
@@ -233,15 +233,20 @@ function renderMap(){
   for(const[bx,by]of[[30,17],[36,17],[30,26],[36,26]]){g.fillStyle='#8a5a34';g.fillRect(bx*T,by*T+10,40,10);g.fillStyle='#6b4325';g.fillRect(bx*T+2,by*T+20,4,5);g.fillRect(bx*T+34,by*T+20,4,5)}
   // 海灘陽傘與毛巾
   for(const[ux,uy,c]of[[27,35,'#e8543f'],[33,36,'#2f6fe4'],[39,35,'#f2c230']]){g.fillStyle='#ffffff';g.fillRect(ux*T-4,uy*T+20,30,16);g.fillStyle=c;g.fillRect(ux*T,uy*T+22,22,12);g.beginPath();g.arc(ux*T+16,uy*T+4,22,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ux*T+16,uy*T+4,9,0,7);g.fill()}
-  // 加油站前廣場、車道、加油島
+  // Food-service courtyard: café tables and a small community garden.
   {const R=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(a,b,c,d)};
-   R(48*T,14*T,9*T,6*T,'#c3c7cc');g.fillStyle='#b3b8be';for(let i=0;i<=9;i++)g.fillRect((48+i)*T,14*T,1,6*T);for(let j=0;j<=6;j++)g.fillRect(48*T,(14+j)*T,9*T,1);
-   R(49*T,13*T,2*T,T,'#aeb3b9');R(55*T,13*T,2*T,T,'#aeb3b9');R(49*T,13*T,2*T,3,'#9aa0a7');R(55*T,13*T,2*T,3,'#9aa0a7');
-   g.fillStyle='#f2c94c';for(let i=0;i<6;i++)g.fillRect(49.8*T+i*14,18.4*T,8,3);
-   R(50*T,16*T+5,4*T,T-10,'#e9ecef');R(50*T,16*T+5,4*T,3,'#fff');R(50*T,17*T-8,4*T,3,'#adb5bd');
-   for(const px of[50.9,52.9]){const X=px*T,Y=16*T;R(X-9,Y-12,18,26,'#d9433b');R(X-6,Y-8,12,8,'#bfe6ff');R(X-6,Y+3,12,3,'#ffd43b');R(X+9,Y-2,3,12,'#222');R(X-9,Y-12,18,3,'#a8322b')}
-   const sx=48.35*T,sy=19.7*T;R(sx-2,sy-56,4,56,'#55606b');R(sx-26,sy-92,54,40,'#1d2433');R(sx-26,sy-92,54,8,'#d9433b');
-   g.font='700 9px monospace';g.textAlign='left';g.textBaseline='middle';g.fillStyle='#ffd43b';['92  30.5','95  32.0','98  34.0'].forEach((s,i)=>g.fillText(s,sx-22,sy-77+i*10));
+   R(48*T,14*T,9*T,6*T,'#dfd4bf');
+   for(let i=0;i<9;i++){R((48+i)*T,14*T,1,6*T,'#cabaa5')}
+   for(const [xx,yy] of [[50,15.3],[53,15.6],[55,17.2]]){
+     const X=xx*T,Y=yy*T;
+     g.fillStyle='#a7774d';g.beginPath();g.ellipse(X,Y,20,12,0,0,7);g.fill();
+     R(X-14,Y-12,28,6,'#8b5b38');R(X-17,Y+13,10,7,'#6b4931');R(X+8,Y+13,10,7,'#6b4931');
+     R(X-5,Y-5,10,5,'#f7e4b7');
+   }
+   R(49*T,18.5*T,5*T,8,'#7b8b68');
+   for(let i=0;i<8;i++){g.fillStyle=i%2?'#e8a3a1':'#f6d593';g.fillRect((49+i*.6)*T,18.5*T+4,9,7)}
+   const sx=48.35*T,sy=19.7*T;R(sx-2,sy-56,4,56,'#55606b');R(sx-28,sy-87,56,32,'#f6e0aa');R(sx-28,sy-87,56,6,'#ae5747');
+   g.font='700 11px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#65402e';g.fillText('DINER',sx,sy-70);
   }
   // 建築（每種建築都有自己的樣子）
   for(const b of BLD)drawBld(g,b);
@@ -434,9 +439,17 @@ function drawDoorTags(){
   if(me.room>=0){const Q=ROOMS[me.room];if(Math.abs(me.x-Q.doorX)<60&&me.y>Q.exitY-70)tag(Q.doorX,Q.exitY+22,'▼ '+IN.exit);return}
   for(const Q of ROOMS){const d=doorOf(Q.b);if(Math.hypot(me.x-d.x,me.y-d.y)<64)tag(d.x,d.y-40,'▲ '+IN.enter)}
 }
-function drawCanopy(){const x0=49.4*T,x1=55.2*T,y0=15*T,y1=18.6*T,hg=30,under=me.room<0&&me.x>x0-8&&me.x<x1+8&&me.y>y0-20&&me.y<y1+hg;
-  ctx.fillStyle='#8a939c';for(const[px,py]of[[x0+6,y1],[x1-10,y1]])ctx.fillRect(px,py-hg,4,hg);
-  ctx.globalAlpha=under?.3:.93;ctx.fillStyle='#f4f4f4';ctx.fillRect(x0,y0-hg,x1-x0,y1-y0);ctx.fillStyle='#d9433b';ctx.fillRect(x0,y1-hg-10,x1-x0,10);ctx.fillRect(x0,y0-hg,x1-x0,4);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x0,y0-hg+4,x1-x0,6);ctx.globalAlpha=1}
+function drawCanopy(){
+ // Fabric awning over the food-service courtyard (drawn on this same map).
+ const x0=49.4*T,x1=55.2*T,y0=15*T,y1=18.6*T,hg=30;
+ const under=me.room<0&&me.x>x0-8&&me.x<x1+8&&me.y>y0-20&&me.y<y1+hg;
+ ctx.fillStyle='#6e6051';for(const[px,py]of[[x0+6,y1],[x1-10,y1]])ctx.fillRect(px,py-hg,4,hg);
+ ctx.globalAlpha=under?.26:.93;
+ ctx.fillStyle='#dfc5a3';ctx.fillRect(x0,y0-hg,x1-x0,y1-y0);
+ for(let xx=x0;xx<x1;xx+=26){ctx.fillStyle='#bc7161';ctx.fillRect(xx,y0-hg,13,y1-y0)}
+ ctx.fillStyle='#e9dfc9';ctx.fillRect(x0,y1-hg-10,x1-x0,10);
+ ctx.fillStyle='#7e5e4e';ctx.fillRect(x0,y0-hg,x1-x0,4);ctx.globalAlpha=1;
+}
 
 /* ---------- 車流、行人與紅綠燈（共同時鐘 + 固定步長模擬，所有人看到一樣的城市） ---------- */
 const DT=.05,EP=24000,CYC=24,LL=WW+160;
