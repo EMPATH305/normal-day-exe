@@ -1,38 +1,27 @@
-# REAL CITY — Unified pixel city + first-person daily life
+# REAL CITY — the single multiplayer game
 
-This directory is the **single playable game**. The standalone first-person prototype is now an in-game layer at `free-city/life/`. The home URL and old `/real-city/` route both enter this unified experience.
+**There is no longer a separate first-person mode or game-within-a-game iframe.** All daily-life scenes, rooms and secrets exist in the physical canvas map of Free City.
 
-### One continuous player journey
+## Player flow
 
-1. Choose avatar → enter the Firebase multiplayer pixel city.
-2. First visit opens your 07:30 first-person residence, beginning the scripted day.
-3. **RETURN TO THE CITY** reopens the same top-down map and avatar. Firebase presence remains connected.
-4. **MY LIFE** resumes the day. At café/bank/park/beach, **E → STEP INSIDE THIS PLACE** goes directly to breakfast / market / campus / rest.
-5. Daily narrative choices and discoveries persist via localStorage independently of other players.
-6. Erasing the order slip, tearing the book, using the fictional portal and washing the work badge publish key incidents to the shared city when Firebase Authentication is connected.
+1. Open the public site, customize the avatar, and choose ENTER REAL CITY.
+2. The player wakes **inside the residence room**, at 07:30, in the same online city as everybody else.
+3. Walk outside and enter the café (breakfast shop), university building (class), convenience store (lunch), and food-service workplace (shift). You may visit in any order.
+4. Inspect things with E, EXAMINE or by tapping an object near the avatar; some ordinary objects can be dragged or rubbed.
+5. At night return to the residence, inspect the recursive game on the computer, and sleep to begin the next day.
+6. Unusual interactions can open THE OTHER SIDE, a walkable dark interior of a house in the **same** city. Characters and simulated surveillance displays remain available there.
 
-The first-person layer is unloaded when closed to avoid two active animation engines. Your narrative save is retained on the same origin.
+No obvious clues, achievements or compulsory progress meter. Personal discoveries, date and schedule are stored locally.
 
-### Multiplayer
+## Components
 
-- Anonymous Auth + secured Realtime Database with synchronized avatar locations and appearance.
-- Shared municipal incidents and status updated from world choices and first-person discoveries.
-- `onDisconnect` cleanup, with a legacy-rules compatibility path.
-- The `/free-city/` route requires your `firebase-config.js`. See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md).
-- Not a fully synchronized 3D multiplayer narrative; personal scene state stays local.
+- `index.html` — original avatar editor, connected pixel city, NPCs, all buildings, actual shared Firebase position state.
+- `world-life.js` — mapped scene props, close-up interactions, routine and persistent choices, Firebase event additions.
+- `world-life.css` — close-ups layered over the same canvas.
+- `story.js` — municipal narrative / event sync; old glowing markers and report buttons are disabled.
+- `firebase-config.js`, `firebase.database.rules.json` — original three-person multiplayer config and security, unchanged.
+- `life/` and `life-bridge.js` are **archival, not loaded**; the old separate page now redirects to this game.
 
-### Controls
+## Testing
 
-- Pixel city: WASD, arrows or touchscreen; **E / INTERACT** opens nearby venue dialogue; **MY LIFE** opens the first-person daily routine.
-- Daily life: click/tap scene objects, drag/scratch puzzle surfaces, use the phone schedule and revisit previous stops. **RETURN TO THE CITY** is always available.
-- Most hidden clues are unmarked. No required awakening meter or overt puzzle instruction.
-
-### Original work and backups
-
-- The teammate's source remains `free-city/original.html`.
-- Archived single-player versions remain in `real-city/legacy.html` and `archive/normal-day-original.html`.
-- Source check: `node scripts/check-firebase-integration.mjs && node scripts/check-real-city.mjs`.
-
-### Limitations
-
-The perspective scenes use 2D SVG illustrations rather than free-moving 3D and simulate other NPCs' behavior in THE OTHER SIDE. Genuine cross-device testing and mobile gesture validation should be repeated after integrating both modes.
+Run `node scripts/check-firebase-integration.mjs` and `node scripts/check-real-city.mjs`. Then test three separate devices in the same Firebase room, city movement, room entry, touch interaction, scratch gestures and THE OTHER SIDE. New interactions have not yet been independently verified on every phone type.
