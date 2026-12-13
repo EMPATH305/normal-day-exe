@@ -3,12 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NORMAL DAY.exe — A perfectly normal day.</title>
-<style>
-:root{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#233143;background:#dce8e7}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#d1dfdb,#f1e9d9)}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #d07852;outline-offset:3px}.shell{max-width:940px;margin:38px auto;padding:0 20px}.top{display:flex;justify-content:space-between;gap:15px;align-items:center;font-size:12px;letter-spacing:1px;margin-bottom:15px}.live{display:inline-block;width:9px;height:9px;background:#65ae7c;border-radius:50%;margin-right:7px}.app{border:3px solid #263e4c;box-shadow:12px 12px 0 #263e4c;background:#f7f3e7}.toolbar{background:#263e4c;color:#e5f6eb;padding:13px 18px;display:flex;justify-content:space-between;gap:12px;font-size:12px}.lights{color:#f3c77d}.main{padding:30px;min-height:450px}.eyebrow{font-size:11px;color:#63747b;letter-spacing:2px}h1{font-size:clamp(31px,5vw,56px);line-height:1.1;letter-spacing:-2px;margin:12px 0 15px}h2{font-size:28px;margin:8px 0 18px}.lead{font-size:17px;line-height:1.65;max-width:640px}.note{font-size:13px;color:#56636a;line-height:1.7}.btn{border:2px solid #263e4c;color:#263e4c;background:transparent;padding:13px 16px;text-align:left;transition:.14s;min-height:48px}.btn:hover{background:#e0eabf;transform:translateY(-2px)}.primary{background:#263e4c;color:white}.primary:hover{background:#3d6976}.choices{display:grid;gap:10px;margin:24px 0;max-width:680px}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:20px}.world{background:#8ac0c3;border:3px solid #263e4c;position:relative;min-height:280px;overflow:hidden;display:grid;place-items:center}.world:before{content:"";position:absolute;bottom:0;left:0;right:0;height:72px;background:repeating-linear-gradient(90deg,#637e79 0 40px,#57746f 40px 80px);border-top:9px solid #d7d5ac}.world:after{content:"";position:absolute;top:20px;right:25px;width:52px;height:52px;border-radius:50%;background:#f4d899;box-shadow:0 0 0 12px #f4d89940}.building{position:absolute;bottom:72px;left:20px;width:50%;height:57%;background:#e9ad94;border:4px solid #263e4c;box-shadow:8px -9px 0 #d7957d}.building:after{content:"";position:absolute;inset:20px 20px 30px;background:repeating-linear-gradient(90deg,#4a8f9b 0 24px,#eed8b5 24px 38px);opacity:.8}.figure{font-size:88px;z-index:2;filter:drop-shadow(5px 6px 0 #35525b)}.speech{position:absolute;z-index:3;right:8px;top:70px;padding:10px;background:white;border:2px solid #263e4c;max-width:160px;font-size:11px}.objects{display:grid;gap:9px}.object{display:flex;justify-content:space-between;align-items:center;border:2px solid #c2cac4;background:#fffdf7;padding:12px 13px;text-align:left}.object:hover{border-color:#263e4c}.object.seen{background:#e2edda}.feedback{background:#e9ebd8;border-left:4px solid #638b81;padding:15px;margin-top:15px;min-height:74px;line-height:1.55;font-size:14px}.status{display:flex;justify-content:space-between;border-top:1px dashed #9bada7;margin-top:28px;padding-top:16px;font-size:12px;color:#607079;gap:10px}.warning{color:#c45942}.glitch{animation:shake .13s infinite alternate}@keyframes shake{from{transform:translateX(-1px)}to{transform:translateX(2px)}}.ending{border:2px dashed #263e4c;padding:22px;background:#ebeddf}.foot{font-size:12px;line-height:1.6;margin:18px 0;color:#56636a}.hide{display:none}@media(max-width:650px){.shell{margin:15px auto}.main{padding:20px}.layout{grid-template-columns:1fr}.top{font-size:10px}.toolbar{font-size:10px}.world{min-height:230px}.status{flex-direction:column}.app{box-shadow:5px 5px 0 #263e4c}}
-</style>
-<style>
-.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:27px 0}.district{font:inherit;background:#fdfbf2;border:2px solid #2a4654;padding:17px 13px;display:flex;align-items:center;gap:13px;text-align:left;color:#263e4c;min-height:104px}.district:hover,.district:focus-visible{background:#e4eddb;transform:translateY(-2px)}.district.done{border-style:dashed;background:#e6ebdf}.district-icon{font-size:32px}.district strong{font-size:13px;line-height:1.5;display:block}.district small{font-size:9px;color:#617d78;display:block;margin-top:8px}.district>span:last-child{margin-left:auto}.scene-office{background:#aac1b3}.scene-park{background:#a5cba3}.scene-bank{background:#b3b7d2}@media(max-width:600px){.map{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="shell">
@@ -16,77 +11,6 @@
 <div class="app"><div class="toolbar"><span>● ● ● &nbsp; NORMAL DAY.exe</span><span id="toolbarInfo">MONDAY · 08:17</span></div><main id="main" class="main" aria-live="polite"></main></div>
 <p class="foot">An original classroom experiment inspired by the themes of <em>Free Guy</em> (2021). Not affiliated with the film. There is no wrong way to be normal. Probably.</p>
 </div>
-<script>
-(() => {
-"use strict";
-const $=q=>document.querySelector(q), main=$("#main"), status=$("#topStatus"), info=$("#toolbarInfo");
-const places=[
-{id:"cafe",title:"THE VERY NORMAL CAFÉ",icon:"☕",desc:"An excellent place to begin another perfectly ordinary day.",welcome:"Good morning. You will have the usual. You always do.",items:[
-["menu","The menu","47 beverages. Every single one says REGULAR COFFEE in smaller print."],
-["clock","The clock","8:17. Still 8:17. You check your phone. It also says 8:17."],
-["guest","The customer","He spills coffee on his shirt. Two seconds later, the cup is full again."]],
-actions:[["Ask for soup","odd","Absolutely, says the barista, handing you coffee in a soup bowl."],["Ask whether today is yesterday","question","The barista whispers: Please. Not in front of the others."],["Order the usual","routine","A receipt prints: THANK YOU FOR YOUR 834TH FIRST VISIT."]]},
-{id:"office",title:"DEPARTMENT OF EXISTENCE",icon:"🗂️",desc:"Your employment makes the world go around. Allegedly.",welcome:"Please submit proof that you existed this morning, in triplicate.",items:[
-["printer","The printer","IT IS PRINTING A DOCUMENT THAT CERTIFIES IT IS NOT A PRINTER."],
-["coworker","Your coworker","The same person has been Employee of the Month since the year 0000."],
-["calendar","The calendar","Monday, Monday, Monday, Monday, Monday, Monday, Monday."]],
-actions:[["Submit a blank paper","odd","APPROVED. Your manager congratulates the empty paper."],["Ask what the company makes","question","More departments, says your manager. He immediately denies this."],["Sign the existence form","routine","You are officially permitted to have been here."]]},
-{id:"park",title:"MANDATORY LEISURE PARK",icon:"🌳",desc:"Take a break. Relaxation is not optional.",welcome:"Welcome to the park. Please enjoy your scheduled spontaneous happiness.",items:[
-["sign","The sign","DO NOT FORM A QUEUE. Forty people are waiting underneath."],
-["pigeon","The pigeon","The pigeon politely asks you to accept its Terms of Service."],
-["bench","The bench","RESERVED FOR THE IDEA OF SITTING. No one is sure what that means."]],
-actions:[["Step outside the queue","odd","You somehow reappear at the back of the same queue."],["Ask the pigeon what is real","question","Coo, says the pigeon. Then: Not much. Keep walking."],["Enjoy the mandatory break","routine","You receive a medal for relaxing correctly."]]},
-{id:"bank",title:"CIVIC BANK OF FREE CITY",icon:"🏦",desc:"All transactions and inconveniences occur on schedule.",welcome:"Attention customers: today's robbery will commence in exactly five seconds.",items:[
-["schedule","The timetable","ROBBERY 09:00. RESCUE 09:03. THANK-YOU SPEECH 09:04."],
-["clerk","The bank clerk","The clerk asks the robber to take a numbered ticket first."],
-["camera","The security camera","It follows everybody in the room. Except you. Until you look away."]],
-actions:[["Interrupt the robbery","odd","The robber sighs. This is not in my script, he says."],["Ask why no one is scared","question","The entire bank falls silent. The clerk looks directly at you."],["Take a numbered ticket","routine","Your ticket number is 000. The display has never changed."]]}
-];
-const state={visited:new Set(),found:new Set(),choices:{},history:[],selected:null,feedback:"",ended:false};
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const button=(label,cmd,cls="")=>'<button class="btn '+cls+'" data-cmd="'+safe(cmd)+'">'+safe(label)+'</button>';
-const noticed=()=>state.found.size+Object.values(state.choices).filter(v=>v==="question"||v==="odd").length;
-const questions=()=>Object.values(state.choices).filter(v=>v==="question").length;
-function panel(){
-const count=state.visited.size;
-return '<div class="eyebrow">CITIZEN #001 · DAY 001 · 08:17</div>'+
-'<h1>A perfectly<br>normal day.</h1><p class="lead">Four completely normal places are waiting for you. Visit them in any order. Nothing here requires an explanation.</p>'+
-'<div class="map">'+places.map(p=>'<button class="district '+(state.visited.has(p.id)?"done":"")+'" data-cmd="place:'+p.id+'"><span class="district-icon">'+p.icon+'</span><span><strong>'+safe(p.title)+'</strong><small>'+(state.visited.has(p.id)?"VISITED · RETURN ANYTIME":"OPEN FOR BUSINESS")+'</small></span><span>↗</span></button>').join("")+'</div>'+
-'<p class="note">Tip: Click things. Ask questions. Or don't. Nobody is recording your curiosity. (That is a joke.)</p>'+
-(count>=2?'<div class="choices">'+button("FILE AN OFFICIAL DAY REPORT →","finish","primary")+'</div>':'<p class="note">VISIT AT LEAST TWO LOCATIONS TO FILE YOUR DAY REPORT. '+count+'/2</p>');
-}
-function placeView(p){
-const done=Boolean(state.choices[p.id]);
-return '<div class="eyebrow">MAP / '+safe(p.id.toUpperCase())+' · '+(state.visited.has(p.id)?"WELCOME BACK":"WELCOME")+'</div>'+
-'<h2>'+safe(p.title)+'</h2><p class="note">'+safe(p.desc)+'</p>'+
-'<div class="layout"><div class="world scene-'+p.id+'"><div class="building"></div><span class="figure" aria-hidden="true">'+p.icon+'</span><div class="speech">'+safe(p.welcome)+'</div></div>'+
-'<div><div class="eyebrow">INTERACT WITH YOUR SURROUNDINGS</div><div class="objects">'+p.items.map(it=>'<button class="object '+(state.found.has(p.id+"/"+it[0])?"seen":"")+'" data-cmd="inspect:'+p.id+":"+it[0]+'"><span>'+safe(it[1])+'</span><span>'+(state.found.has(p.id+"/"+it[0])?"✓":"＋")+'</span></button>').join("")+'</div><div class="feedback" id="feedback">'+safe(state.feedback||"Everything seems fine. Are you sure you want to look closer?")+'</div></div></div>'+
-'<div class="eyebrow" style="margin-top:24px">WHAT DO YOU DO?</div>'+
-(done?'<p class="note">You have already made your official decision here. You can still look for details.</p>':'<div class="choices">'+p.actions.map((a,i)=>button(a[0],"choose:"+p.id+":"+i,i===2?"primary":"")).join("")+'</div>')+
-'<div class="choices">'+button("← BACK TO CITY MAP","map")+'</div>';
-}
-function ending(){
-let style=questions()>=2&&noticed()>=6?"free":noticed()>=5?"glitch":"loop";
-let title=style==="free"?"THE UNWRITTEN CHOICE":style==="glitch"?"SYSTEM ERROR: NOTHING HAPPENED":"A PERFECTLY NORMAL DAY";
-let story=style==="free"?"The system offers two options: OBEY and RESTART. But a second voice appears. It asks you what you want. For once, nobody answers for you.":style==="glitch"?"The city freezes for precisely one second. Your final report reads: ANOMALY = 0. Somewhere behind the screen, someone deletes a line of code.":"Congratulations! Tomorrow begins. The coffee is ready. Your name is still Citizen #001. Your calendar insists it is Monday.";
-return '<div class="eyebrow">MUNICIPAL HAPPINESS DEPARTMENT / FINAL REPORT</div><h1>'+title+'</h1><div class="ending"><p class="lead">'+story+'</p><p class="note">Places visited: '+state.visited.size+'/4 · Things noticed: '+state.found.size+' · Questions asked: '+questions()+'</p></div><h2>Was that really your choice?</h2><p class="lead">If every option is designed for you, what does freedom mean?</p><p class="note">Inspired by the themes of Free Guy: routine, self-awareness, choice, and what it means to be a person.</p><div class="choices">'+button("RETURN TO THE CITY","map")+button("START ANOTHER PERFECT DAY","reset","primary")+'</div>';
-}
-function render(){
-const n=noticed();status.textContent=n>=5?"STATUS: NOTHING IS WRONG":n>=3?"STATUS: NORMAL ENOUGH":"ALL SYSTEMS NORMAL";info.textContent=n>=7?"MONDAY · 08:18":"MONDAY · 08:17";
-main.innerHTML=state.ended?ending():state.selected?placeView(places.find(p=>p.id===state.selected)):panel();
-}
-function go(cmd){
-const parts=cmd.split(":"),type=parts[0];
-if(type==="map"){state.selected=null;state.feedback="";state.ended=false}
-else if(type==="place"){state.selected=parts[1];state.visited.add(parts[1]);state.feedback=""}
-else if(type==="inspect"){const p=places.find(p=>p.id===parts[1]),o=p?.items.find(x=>x[0]===parts[2]);if(o){state.found.add(p.id+"/"+o[0]);state.feedback=o[2]}}
-else if(type==="choose"){const p=places.find(p=>p.id===parts[1]),option=p?.actions[Number(parts[2])];if(p&&option&&!state.choices[p.id]){state.choices[p.id]=option[1];state.feedback=option[2];state.history.push(option[2])}}
-else if(type==="finish"){if(state.visited.size>=2){state.selected=null;state.ended=true;state.feedback=""}}
-else if(type==="reset"){state.visited.clear();state.found.clear();state.choices={};state.selected=null;state.history=[];state.feedback="";state.ended=false}
-render();
-}
-document.addEventListener("click",e=>{const el=e.target.closest("button[data-cmd]");if(el)go(el.dataset.cmd)});
-render();
-})();
-</script>
+<script src="data/world.js"></script>
+<script src="js/game.js"></script>
 </body></html>
