@@ -33,6 +33,7 @@ const byType=t=>roomList.find(r=>r.type===t);
 const observation=roomList.find(r=>r.void);
 const at=(room,x,y)=>({x:(room.x0+x)*32,y:(room.y0+y)*32});
 const objs=[];
+function outdoorObj(key,x,y,kind,area,title){objs.push({key,room:-1,x:x*32,y:y*32,kind,area,title})}
 function obj(key,room,x,y,kind,area,title){
  if(!room)return;
  const p=at(room,x,y);objs.push({key,room:room.i,...p,kind,area,title});
@@ -68,7 +69,9 @@ if(observation){
  obj('residents',observation,3.5,4.6,'person','other','Other residents');
  obj('slogan',observation,1.8,2.55,'paper','other','Handwritten notice');
 }
-obj('pigeon',null,0,0,'person','campus','Pigeon');
+outdoorObj('pigeon',30.3,26.2,'person','campus','Pigeon');
+outdoorObj('bench',36.5,26.2,'bed','campus','Park bench');
+outdoorObj('shore',33.5,38.6,'paper','rest','Seaside notice');
 const messages={
  poster:'BE YOURSELF. Beneath the slogan is a standard life-flow diagram. Every path is identical.',
  yearbook:'The inscription says UNLIMITED FUTURES. Every graduate wrote the same career below their portrait.',
@@ -82,7 +85,10 @@ const messages={
  manager:'We are a family. Today is an especially important day. We all need to give a little more, as we do every day.',
  orders:'Order 0184. Complete. Order 0184. Complete. Order 0184. Complete. The screen continues to refresh.',
  coworker:'A colleague rinses a name badge beneath the sink. The lettering fades; they leave without being noticed.',
- cornerDiner:'A diner in the corner erases a preprinted order. The owner prepares something different without comment.'
+ cornerDiner:'A diner in the corner erases a preprinted order. The owner prepares something different without comment.',
+ pigeon:'A pigeon takes a few steps without following any of the carefully painted pedestrian lines. It does not seem concerned.',
+ bench:'Nobody assigned a time for sitting here. Nothing happens when you stop for a while.',
+ shore:'The shore is not on the official route. The sea has not been given a productivity target.'
 };
 const eventDefs={
  breakfast:{zone:'cafe',kind:'odd',gain:10,message:'One breakfast order differed from all the others.'},
@@ -392,7 +398,7 @@ function handleClick(e){
  if(a==='stay'){content(p('For once, nothing happens when you do nothing.'));return}
 }
 function draw(ctx,t){
- const snapshot=B.snapshot();if(!snapshot.ready||snapshot.room<0)return;
+ const snapshot=B.snapshot();if(!snapshot.ready)return;
  for(const o of objs){
   if(o.room!==snapshot.room)continue;
   const x=Math.round(o.x),y=Math.round(o.y);
@@ -440,5 +446,8 @@ function update(){
  requestAnimationFrame(update);
 }
 create();renderHUD();requestAnimationFrame(update);
-window.RealCityWorld={enabled:true,draw,entered:()=>{renderHUD()},isInspecting:()=>!modal.hidden,openPhone,nearest};
+window.RealCityWorld={
+ enabled:true,draw,entered:()=>{renderHUD()},isInspecting:()=>!modal.hidden,openPhone,nearest,
+ canEnterOther:()=>Boolean(state.flags.classroom||state.flags.market||state.flags.work)
+};
 })();
