@@ -1,47 +1,49 @@
-# REAL CITY — one shared world, two viewpoints
+# REAL CITY — One continuous world
 
-**Your life. Your choice.** An original interactive classroom game about routine, independent thought, the illusion of choice, and a city that is friendlier than it ought to be.
+**Your life. Your choice.** An original classroom game about routine, personal agency and the strange contradictions hidden inside a perfectly friendly city.
 
 **Play:** https://empath305.github.io/normal-day-exe/
 
-The website now opens **one unified game** at `/free-city/`. It combines:
+There is **one game world and one canvas**, not a choice between separate games, a floating iframe, or a second perspective engine.
 
-- A collaborative top-down pixel city with avatars, roaming NPCs, vehicles, emotes and live Firebase Realtime Database multiplayer.
-- An in-game **first-person daily-life layer** launched immediately after creating your avatar, accessible again via **MY LIFE** in the city HUD.
-- Six repeating life chapters (residence, breakfast, university class, convenience store, food-service shift, evening), plus THE OTHER SIDE, campus and a place to rest.
-- Physical hidden actions: erase a prewritten breakfast order, tear textbook pages, use a fictional spatial portal, wash a job title from a badge, and examine the recursive REAL CITY computer.
-- Narrative discoveries saved on your device; once authenticated, key events enter the same shared Firebase city incident feed.
+## A day in the actual multiplayer city
 
-## How to play
+After customizing your avatar you wake in a dorm room in the same top-down pixel city as the other Firebase-connected players. You can walk out the door, explore, enter shops and buildings, interact with residents and look closely at ordinary objects. The city remains live during inspection.
 
-1. Visit the single link above. Make an avatar and select **ENTER FREE CITY**.
-2. The day begins in first person in your residence. Examine people and objects; use **CONTINUE THE DAY** or deliberately depart from the routine.
-3. Select **← RETURN TO THE CITY** to rejoin the pixel multiplayer city. Other players remain connected while you are inside your daily-life scenes.
-4. Use **MY LIFE** to resume your personal story; when approaching the city café, bank, park or beach, press **E / INTERACT** and **STEP INSIDE THIS PLACE** to enter its first-person counterpart.
-5. Completing a new significant hidden interaction contributes a shared municipal incident; it does not reveal a visible awakening meter or automatically tell you how to solve scenes.
-6. Daily notes, discoveries, choices and date persist through reloads in localStorage. Every new day repeats the scheduled itinerary until you choose otherwise.
+The city's *real, walkable interiors* now include:
 
-## GitHub structure
+- **Residence**: alarm, MY LIFE calendar, identical wardrobe, poster, yearbook, recursive computer, bed.
+- **Breakfast shop**: owner, preprinted slip, tiny eraser, customer quietly changing an order. Rub the slip to enter a personally chosen meal.
+- **University classroom**: repeating professor speech, students, textbook with draggable pages, a hidden way beyond the classroom.
+- **Convenience store**: bottled tea, strange fictional appliance, cashier, absent lunch break and a hidden otherworldly entrance.
+- **Food-service workplace**: manager, recurring orders, job badge, wash sink and a coworker who quietly changes their situation.
+- **THE OTHER SIDE**: a genuine room on the same map (the darkened house), with simulated monitors and other characters who have different views of freedom.
 
-- `free-city/index.html` — **the** game: avatar, pixel city and Firebase.
-- `free-city/life/` — first-person scenes, art and interactive narrative **embedded inside** the game.
-- `free-city/life-bridge.js` and `life-bridge.css` — avatar ↔ first person, persistence, shared incident bridge.
-- `free-city/story.js` — absurdist interactions at city venues.
-- `free-city/firebase-config.js` and `firebase.database.rules.json` — authenticated three-person test.
-- `real-city/legacy.html` and `archive/normal-day-original.html` — historical standalones kept for recovery; neither is part of the new public experience.
-- `/real-city/` and root `/` both redirect to `/free-city/`.
+Other city locations, characters, vehicles, emotes and multiplayer interactions remain part of this same city. Entering THE OTHER SIDE transports the same avatar to a room on the map; it is not a new game or an iframe. Object close-ups pause movement only while the player interacts.
 
-## Firebase and security
+## Gameplay principles
 
-The game uses Firebase Anonymous Authentication, Realtime Database, `onDisconnect` presence and a common room. See [free-city/FIREBASE_SETUP.md](free-city/FIREBASE_SETUP.md).
+There are no glowing clues, "awareness" meters, mandatory quest targets or automatic win conditions. The ordinary schedule repeats when the player goes to bed, but discoveries, personal notes and altered possibilities persist locally. Players may explore or make discoveries out of sequence.
 
-- Visible presence and player movement are shared across devices.
-- Key first-person discoveries contribute events to the shared city, but the first-person scene is **not** an avatar-synchronized 3D MMO.
-- The apparent 30-player cap is advisory. For public use, plan abuse protection, server-side capacity and App Check.
-- Do not commit service-account secrets.
+**Controls**: WASD / arrow keys or tap-and-hold to walk; **E**, **EXAMINE** or directly tap a nearby object; **MY LIFE** opens the in-game calendar. Mouse/touch drags enable special physical interactions.
 
-## QA
+## Multiplayer and Firebase
 
-The source has automated JavaScript syntax and integration checks through GitHub Actions. Real-device testing of iframe transitions, touch gestures and three-player concurrent narrative events is still required.
+Firebase Anonymous Authentication and Realtime Database remain the same as before. Avatar positions and actions share one room. Major narrative discoveries can register in the existing shared municipal incident stream, while private decisions and daily cycle are saved only in the player's browser.
 
-Original story/artwork inspired by themes in *Free Guy*, *The Truman Show* and *Bolt*, without copying protected film assets or music.
+The nominal 30-player cap is not server-enforced; use abuse protection before public-scale use. Firebase project credentials and database rules remain in `free-city/`; do not commit private admin credentials.
+
+## Structure
+
+- `free-city/index.html`: the **only active game canvas** and multiplayer engine.
+- `free-city/world-life.js`, `world-life.css`: physically located object interactions and daily-life state.
+- `free-city/story.js`: background municipal event synchronization, without visible quest UI.
+- `free-city/firebase-config.js` and `firebase.database.rules.json`: real-time room settings.
+- `/real-city/` and the root `/` redirect to `/free-city/`.
+- Earlier independent experiments are archived for reference but not presented as separate playable modes.
+
+## Verification
+
+`node scripts/check-firebase-integration.mjs` and `node scripts/check-real-city.mjs` are run by GitHub Actions. Real-device three-player acceptance testing is still required for new room-level interactions.
+
+Inspired by themes from *Free Guy*, *The Truman Show* and *Bolt*. Original classroom project; not affiliated with the films.

@@ -2,33 +2,31 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const main=src('index.html'),redirect=src('real-city/index.html');
-const pixel=src('free-city/index.html'),dialog=src('free-city/story.js');
-const bridge=src('free-city/life-bridge.js'),bridgeCss=src('free-city/life-bridge.css');
-const html=src('free-city/life/index.html');
-const art=src('free-city/life/art.js'),game=src('free-city/life/game.js'),css=src('free-city/life/style.css');
-new Function(art);new Function(game);new Function(bridge);new Function(dialog);
-assert(main.includes('location.replace("free-city/")'),'Homepage should launch the unified game.');
-assert(redirect.includes('location.replace("../free-city/")'),'Old REAL CITY URL must enter unified game.');
-assert(pixel.includes('signInAnonymously()'),'Firebase multiplayer overwritten.');
-assert(pixel.includes('src="firebase-config.js"'),'Firebase config must load.');
-assert(pixel.includes('id="lifeOpen"')&&pixel.includes('id="lifeOverlay"'),'First-person in-game layer missing.');
-assert(pixel.includes('src="life-bridge.js"')&&pixel.includes('href="life-bridge.css"'),'Bridge assets missing.');
-assert(pixel.includes("new Event('freecity:entered')"),'Character creation must open the life narrative.');
-assert(dialog.includes("window.FreeCityLife?.openAt(zone)"),'City locations no longer open first-person scenes.');
-assert(bridge.includes("frame.src='life/?embedded=1'"),'First-person layer no longer integrated in city.');
-assert(bridge.includes('eventsRef.push().set'),'Life decisions no longer contribute to shared city.');
-assert(bridge.includes("window.FreeCityBridge?.pause(true)"),'Avatar movement must pause during narrative scenes.');
-assert(bridge.includes("frame.src='about:blank'"),'Narrative engine must unload after returning to city.');
-assert(bridgeCss.includes('#lifeOverlay'),'Full-screen layer CSS missing.');
-assert(html.includes('src="art.js"')&&html.includes('src="game.js"'),'First-person assets missing.');
-assert(html.includes('id="sceneSvg"')&&html.includes('id="interaction"'),'Object interaction UI missing.');
-assert(css.includes('touch-action:none'),'Touch gestures no longer supported.');
-for(const id of ['dorm','breakfast','classroom','market','work','evening','other','campus','rest']){
- assert(game.includes(id),'Story chapter absent: '+id);assert(art.includes(id),'Scene art absent: '+id);
-}
-for(const fn of ['scratchCanvas','textbook','portal','washBadge','nextDay','renderPhone','computer','residents']){
- assert(game.includes('function '+fn+'('),'Story mechanic missing: '+fn);
-}
-assert(game.includes("window.parent.postMessage({source:'real-city-life'"),'Narrative event bridge missing.');
-assert(game.includes("event.data?.source==='free-city-life'"),'City-to-scene navigation bridge missing.');
-console.log('PASS: one unified REAL CITY entrance, first-person narrative, full pixel multiplayer, hidden puzzles and shared discoveries.');
+const city=src('free-city/index.html'),world=src('free-city/world-life.js'),css=src('free-city/world-life.css'),story=src('free-city/story.js');
+const oldPanel=src('free-city/life/index.html');
+new Function(world);new Function(story);
+const game=city.match(/<script>\s*\{([\s\S]*?)\}\s*<\/script>/);
+assert(game,'Pixel engine missing');new Function('{'+game[1]+'}');
+assert(main.includes('free-city/'),'One unified root game missing');
+assert(redirect.includes('../free-city/'),'Old REAL CITY path should redirect to unified game');
+assert(oldPanel.includes("location.replace('../')"),'Separate perspective game is still exposed');
+assert(!city.includes('id="lifeFrame"'),'Detached second-game iframe reintroduced');
+assert(!city.includes('src="life-bridge.js"'),'Detached mode-switch code reintroduced');
+assert(city.includes('src="world-life.js"')&&city.includes('href="world-life.css"'),'Physical world scripts missing');
+assert(city.includes('window.RealCityWorld.draw(ctx,t)'),'Physical objects are not drawn into the same canvas');
+assert(city.includes('pointFromScreen')&&city.includes('teleportTo'),'Game engine must expose real map coordinates and hidden room travel');
+assert(city.includes("const q=ROOMS.find(r=>r.type==='apt')"),'Players must wake inside their actual walkable room');
+assert(city.includes('signInAnonymously()')&&city.includes('src="firebase-config.js"'),'Firebase multiplayer was lost');
+assert(city.includes("n:'UNIVERSITY'")&&city.includes("n:'FOOD SERVICE'"),'Required daily-life buildings missing');
+assert(world.includes('const roomList=B.rooms()'),'Narrative not bound to real city rooms');
+assert(world.includes("canvas?.addEventListener('pointerdown'"),'Cannot click real scene objects');
+assert(world.includes("B.pointFromScreen?.(e)"),'Object hit testing not mapped to real world');
+assert(world.includes("B.teleportTo(observation.i)"),'The Other Side must be a physical city interior');
+for(const fn of ['showReceipt','showBook','showAppliance','showSink','showComputer','showMonitors','scratchOrder','setupTear','setupDrag','setupScratch'])
+ assert(world.includes('function '+fn+'('),'Missing real object interaction: '+fn);
+for(const flag of ['breakfast','classroom','market','work'])
+ assert(world.includes("eventOnce('"+flag+"')"),'Narrative discovery not registered: '+flag);
+assert(world.includes('auth.eventsRef.push().set'),'Shared world incidents no longer connected to Firebase');
+assert(story.includes('if(window.RealCityWorld?.enabled)'),'Old glowing quest markers no longer suppressed');
+assert(css.includes('#worldLifePanel'),'In-place object close-up CSS missing');
+console.log('PASS: same-map REAL CITY, walkable interiors, 4 interactive puzzles, daily loop and Firebase multiplayer preserved.');
