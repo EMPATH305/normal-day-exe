@@ -12,6 +12,9 @@ assert(positions.every((p,i)=>i===0||positions[i-1]<p),'Scripts loaded in the wr
 assert(!html.includes('貼上你的 apiKey'),'A newer version reverted the Firebase placeholder.');
 assert(html.includes('signInAnonymously()'),'Anonymous Firebase login was removed.');
 assert(html.includes('onDisconnect().remove()'),'Disconnect cleanup was removed.');
+assert(html.includes('presenceCompatibilityMode?basic:extended'),'Legacy rules write fallback removed.');
+assert(html.includes('if(!presenceCompatibilityMode&&isRulesDenied(e))'),'Legacy presence retry removed.');
+assert(html.includes('await net.me.set(starter)'),'Legacy onDisconnect registration retry removed.');
 assert(html.includes("window.FreeCityOnline="),'Online events bridge was removed.');
 assert(html.includes("freecity/rooms/"),'Game no longer uses the authenticated room database path.');
 assert(html.includes('function remoteExtra'),'New player interaction effects were removed.');
