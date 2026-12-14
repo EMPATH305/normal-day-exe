@@ -15,7 +15,17 @@ const validLook=a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&a[0]>
 const randomId=()=>{try{const x=new Uint8Array(12);crypto.getRandomValues(x);return [...x].map(v=>(v%36).toString(36)).join('')}catch{return Math.random().toString(36).slice(2,14)}};
 const session=randomId(),peers=new Map(),conListeners=new Set(),peerListeners=new Set();
 let me=null,serverOffset=0,authUid=null,mode='extended',database=null,eventsRef=null,initialized=null;
-const escapedSessions=new Map();let sentEscapeEvent=false;
+const escapedSessions=new Map(),knownStatus=new Map();let sentEscapeEvent=false,lastAnnouncedStatus='';
+function announceStatus(p){
+ if(!eventsRef||!authUid||!(p.ro==='stu'||p.ro==='work'))return;
+ const role=p.ro,st=Math.round(bounded(p.st,0,7)),sc=typeof p.sc==='string'&&/^[a-z]{1,12}$/.test(p.sc)?p.sc:'-';
+ const status=role+':'+st+':'+sc;
+ if(lastAnnouncedStatus===status)return;
+ lastAnnouncedStatus=status;
+ eventsRef.push().set({uid:authUid,zone:'park',kind:'odd',gain:10,
+   message:'RC_STATE:'+session+':'+status,time:firebase.database.ServerValue.TIMESTAMP})
+  .catch(e=>{if(lastAnnouncedStatus===status)lastAnnouncedStatus='';console.warn('Could not synchronize role/stage:',e)});
+}
 function announceEscape(){
  if(sentEscapeEvent||!eventsRef||!authUid)return;
  sentEscapeEvent=true;
@@ -29,7 +39,13 @@ function renderPeers(){
  const list=[{peer:session,sameTab:true,kind:'viewer',presence:null}];
  for(const [key,p]of peers)if(key!==session&&p&&validLook(p.lk)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.t>now()-45000)
   list.push({peer:key,sameTab:false,kind:'viewer',
-   presence:{...p,esc:p.esc?1:(escapedSessions.get(key)===p.uid?1:0)}});
+   presence:{
+    ...p,
+    ro:(p.ro==='stu'||p.ro==='work')?p.ro:(knownStatus.get(key)?.uid===p.uid?knownStatus.get(key).ro:''),
+    st:Number.isInteger(p.st)?p.st:(knownStatus.get(key)?.uid===p.uid?knownStatus.get(key).st:0),
+    sc:(typeof p.sc==='string'&&p.sc)?p.sc:(knownStatus.get(key)?.uid===p.uid?knownStatus.get(key).sc:''),
+    esc:p.esc?1:(escapedSessions.get(key)===p.uid?1:0)
+   }});
  // The classroom has a soft 30-person visual cap; authentication/security
  // limits must be enforced server-side if this becomes a public event.
  const payload={peers:list.slice(0,30)};
@@ -50,14 +66,24 @@ function sanitize(p){
  // These extra fields are supported by the accompanying updated rules.
  // A fallback below removes them for rooms still using legacy rules.
  a.esc=p.esc?1:0;a.st=Math.round(bounded(p.st,0,7));
- a.ro=p.ro==='work'?'work':'student';
+ if(p.ro==='stu'||p.ro==='work')a.ro=p.ro;
+ if(p.np&&Number.isInteger(p.np.i)&&Number.isFinite(p.np.dx)&&Number.isFinite(p.np.dy))
+   a.np={i:Math.round(bounded(p.np.i,0,199)),n:Math.round(bounded(p.np.n,0,2147483647)),
+     dx:bounded(p.np.dx,-1,1),dy:bounded(p.np.dy,-1,1),s:Math.round(bounded(p.np.s,0,110))};
+ a.rg=Math.round(bounded(p.rg,0,3));
+ if(p.fx&&Number.isFinite(p.fx.x)&&Number.isFinite(p.fx.y))
+   a.fx={n:Math.round(bounded(p.fx.n,0,2147483647)),x:Math.round(bounded(p.fx.x,0,2048)),
+     y:Math.round(bounded(p.fx.y,0,3072)),d:Math.round(bounded(p.fx.d,0,3))};
+ if(Array.isArray(p.gp)&&p.gp.length)a.gp=p.gp.filter(v=>typeof v==='string'&&/^[-0-9.]{1,39}$/.test(v)).slice(0,6);
+ if(typeof p.sc==='string'&&/^[a-z]{0,12}$/.test(p.sc))a.sc=p.sc;
  return a;
 }
 const basic=p=>({uid:p.uid,lk:p.lk,x:p.x,y:p.y,d:p.d,z:p.z,r:p.r,k:p.k,h:p.h});
-const existing=p=>{const q={...p};delete q.esc;delete q.st;delete q.ro;return q};
+const existing=p=>{const q={...p};for(const k of ['esc','st','ro','np','rg','fx','gp','sc'])delete q[k];return q};
 async function write(p){
  if(!me||!authUid||!state.connected)return;
  const data=sanitize(p);
+ announceStatus(p);
  if(data.esc)announceEscape();
  const value=mode==='basic'?basic(data):mode==='existing'?existing(data):data;
  try{await me.set({...value,t:firebase.database.ServerValue.TIMESTAMP});state.error=null}
@@ -87,6 +113,8 @@ async function use(name){
     const e=snap.val();if(!e||typeof e.message!=='string'||typeof e.uid!=='string')return;
     const m=/^RC_EXIT:([a-z0-9]{8,20})$/.exec(e.message);
     if(m){escapedSessions.set(m[1],e.uid);renderPeers()}
+    const st=/^RC_STATE:([a-z0-9]{8,20}):(stu|work):([0-7]):([a-z]{1,12}|-)$/.exec(e.message);
+    if(st){knownStatus.set(st[1],{uid:e.uid,ro:st[2],st:Number(st[3]),sc:st[4]==='-'?'':st[4]});renderPeers()}
    },setError);
    me=players.child(session);state.ready=true;
    database.ref('.info/serverTimeOffset').on('value',s=>{serverOffset=Number(s.val())||0});
