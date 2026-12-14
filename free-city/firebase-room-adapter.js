@@ -15,12 +15,21 @@ const validLook=a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&a[0]>
 const randomId=()=>{try{const x=new Uint8Array(12);crypto.getRandomValues(x);return [...x].map(v=>(v%36).toString(36)).join('')}catch{return Math.random().toString(36).slice(2,14)}};
 const session=randomId(),peers=new Map(),conListeners=new Set(),peerListeners=new Set();
 let me=null,serverOffset=0,authUid=null,mode='extended',database=null,eventsRef=null,initialized=null;
+const escapedSessions=new Map();let sentEscapeEvent=false;
+function announceEscape(){
+ if(sentEscapeEvent||!eventsRef||!authUid)return;
+ sentEscapeEvent=true;
+ eventsRef.push().set({uid:authUid,zone:'park',kind:'question',gain:15,
+   message:'RC_EXIT:'+session,time:firebase.database.ServerValue.TIMESTAMP})
+  .catch(e=>{sentEscapeEvent=false;console.warn('Could not synchronize departure:',e)});
+}
 const now=()=>Date.now()+serverOffset;
 function connection(v){state.connected=!!v;for(const cb of conListeners)try{cb(state.connected)}catch(e){console.error(e)}}
 function renderPeers(){
  const list=[{peer:session,sameTab:true,kind:'viewer',presence:null}];
  for(const [key,p]of peers)if(key!==session&&p&&validLook(p.lk)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.t>now()-45000)
-  list.push({peer:key,sameTab:false,kind:'viewer',presence:p});
+  list.push({peer:key,sameTab:false,kind:'viewer',
+   presence:{...p,esc:p.esc?1:(escapedSessions.get(key)===p.uid?1:0)}});
  // The classroom has a soft 30-person visual cap; authentication/security
  // limits must be enforced server-side if this becomes a public event.
  const payload={peers:list.slice(0,30)};
@@ -49,6 +58,7 @@ const existing=p=>{const q={...p};delete q.esc;delete q.st;delete q.ro;return q}
 async function write(p){
  if(!me||!authUid||!state.connected)return;
  const data=sanitize(p);
+ if(data.esc)announceEscape();
  const value=mode==='basic'?basic(data):mode==='existing'?existing(data):data;
  try{await me.set({...value,t:firebase.database.ServerValue.TIMESTAMP});state.error=null}
  catch(e){
@@ -71,6 +81,13 @@ async function use(name){
    database=firebase.database();
    const base=database.ref('freecity/rooms/'+id),players=base.child('players');
    eventsRef=base.child('events');state.eventsRef=eventsRef;
+   // Compatible with already-published rules: synchronize departures through
+   // authenticated incident messages even if esc/ro/st are not yet allowed.
+   eventsRef.limitToLast(200).on('child_added',snap=>{
+    const e=snap.val();if(!e||typeof e.message!=='string'||typeof e.uid!=='string')return;
+    const m=/^RC_EXIT:([a-z0-9]{8,20})$/.exec(e.message);
+    if(m){escapedSessions.set(m[1],e.uid);renderPeers()}
+   },setError);
    me=players.child(session);state.ready=true;
    database.ref('.info/serverTimeOffset').on('value',s=>{serverOffset=Number(s.val())||0});
    players.on('child_added',s=>{peers.set(s.key,s.val());renderPeers()},setError);
