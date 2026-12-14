@@ -114,6 +114,14 @@ try{
  assert(landscape.video.width>=370,'Landscape world scene did not receive usable space');
  assert(landscape.dialog.left>=landscape.video.right-5,'Landscape dialog obscures the interactive game canvas');
  assert(landscape.dialog.bottom<=landscape.screen[1]+2,'Landscape dialog overflows the device');
+ await evaluate("document.getElementById('sdlg').hidden=true");
+ await sleep(150);
+ const explore=await evalJSON(`(()=>{const r=document.getElementById('scv').getBoundingClientRect();return {width:r.width,height:r.height}})()`);
+ assert(explore.width>=650,'Landscape exploration should use the available height');
+ assert(explore.width>landscape.video.width,'Closing dialogue should enlarge the scene');
+ await evaluate("document.getElementById('sdlg').hidden=false");
+ await sleep(150);
+ assert(await evaluate("parseFloat(getComputedStyle(document.getElementById('sdt')).fontSize)>=16"),'Landscape dialogue text too small');
  console.log('PASS: actual Chrome mobile portrait '+portraitScene.video.width.toFixed(0)+'px and landscape '+landscape.video.width.toFixed(0)+'px; touch controls and dialogs do not block play.');
 }finally{
  try{ws?.close()}catch{}
