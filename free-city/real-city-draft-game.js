@@ -386,10 +386,13 @@ function seaTick(dt,now){
   if(seaT>1.2&&!seaMsg){seaMsg=1;RCX.toast('……','腳下的海水，好像有點不太對勁。')}
   if(seaT>=5&&!seaDone){seaDone=1;RC.broken.sea=true;RCX.save();SFX.glitch();shake=.6;setTimeout(()=>{seaT=0;seaDone=0;seaMsg=0;toOther();RCX.toast('海的另一邊','你一直往前走，海面裂開了。')},1400)}
 }
-function seaFx(x0,y0,w,h){if(seaT<=0)return;const k=Math.min(1,seaT/5);
+function seaFx(x0,y0,w,h){if(seaT<=0||!inWorld||me.room>=0||sceneOpen)return;const k=Math.min(1,seaT/5);
   for(let i=0;i<140*k;i++){const s=2+Math.random()*5;ctx.fillStyle=Math.random()<.5?`rgba(255,255,255,${.55*k})`:`rgba(47,111,228,${.65*k})`;ctx.fillRect(x0+Math.random()*w,y0+Math.random()*h,s,s)}
   if(k>.4)for(let i=0;i<5;i++){ctx.fillStyle=`rgba(116,192,252,${.35*k})`;ctx.fillRect(x0,y0+Math.random()*h,w,2+Math.random()*7)}}
-function wade(x,y){if(y<=SEA_Y+2)return;const d=Math.min(1,(y-SEA_Y)/40),h=8+d*14,w=Math.sin(performance.now()/200+x)*2;ctx.fillStyle='rgba(58,163,217,.9)';ctx.fillRect(Math.round(x-11),Math.round(y-h),22,h+3);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(Math.round(x-12+w),Math.round(y-h),24,1.5)}
+// Interior rooms (including THE OTHER SIDE) use high off-map Y coordinates.
+ // Only draw seawater inside the actual outdoor shoreline, never in rooms.
+const outdoorSeaBand=y=>Number.isFinite(y)&&y>SEA_Y+2&&y<=SEA_MAX;
+function wade(x,y){if(!outdoorSeaBand(y))return;const d=Math.min(1,(y-SEA_Y)/40),h=8+d*14,w=Math.sin(performance.now()/200+x)*2;ctx.fillStyle='rgba(58,163,217,.9)';ctx.fillRect(Math.round(x-11),Math.round(y-h),22,h+3);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(Math.round(x-12+w),Math.round(y-h),24,1.5)}
 function seaSign(E,inV){const x=34*T,y=41.55*T;if(inV(x,y))E.push({y,draw:()=>{ctx.fillStyle='#8a6a4a';ctx.fillRect(x-1,y-26,3,26);ctx.font='700 10px "Noto Sans TC",sans-serif';const sgT=tr('海水不在路線上，請勿下水'),tw=Math.ceil(ctx.measureText(sgT).width)+16;ctx.fillStyle='#fffdf7';ctx.fillRect(x-tw/2,y-44,tw,20);ctx.strokeStyle='#e03131';ctx.lineWidth=2;ctx.strokeRect(x-tw/2+1,y-43,tw-2,18);ctx.fillStyle='#e03131';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sgT,x,y-33.5)}})}
 // ---------- 破解：跟著不照路線走的白鴿 ----------
 const GP={H:[33.5*T,26*T],W:[[33.5,26],[39,26],[39,17],[28,17],[28,26],[33.5,26]].map(([a,b])=>[a*T,b*T]),sp:38,peck:6};
@@ -568,7 +571,9 @@ const POLES=[];for(const I of INT){const top=I.r?30:10,bot=I.r?33:13;POLES.push(
 const cv=$('w'),ctx=cv.getContext('2d');
 let dpr=1,W=0,H=0,z=1,camX=0,camY=0,camInit=false;
 function rs(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr|0;cv.height=H*dpr|0;z=matchMedia('(pointer:coarse)').matches?Math.round(Math.max(1.25,Math.min(2,Math.min(W,H)/280))*4)/4:Math.round(Math.max(1,Math.min(2,Math.min(W,H)/360))*2)/2}
-addEventListener('resize',rs);rs();
+addEventListener('resize',rs);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',rs);
+rs();
 
 let look=[0,0,0];
 try{const s=JSON.parse(localStorage.getItem('fc-look')||'null');if(Array.isArray(s)&&s.length==3&&s[0]>=0&&s[0]<=1&&s[1]>=0&&s[1]<=2&&s[2]>=0&&s[2]<=2)look=s.map(v=>v|0)}catch(e){}
@@ -604,7 +609,10 @@ function hud(){
   $('dot').classList.toggle('on',connected);
   let lf=me.esc&&inWorld?1:0;for(const r of R.values())if(r.esc)lf++;
   const net=window.REAL_CITY_FIREBASE_STATE,departed=typeof escCount==='function'?escCount():lf;
-  $('cnt').textContent=net?.error?'連線異常 · 可單人遊玩':room?(connected?`線上 ${n} / ${CAP}（城市 ${n-lf}・累計離開 ${departed}）`:'連線中…'):'單人模式';
+  const full=net?.error?'連線異常 · 可單人遊玩':room?(connected?`線上 ${n} / ${CAP}（城市 ${n-lf}・累計離開 ${departed}）`:'連線中…'):'單人模式';
+  const phone=matchMedia('(pointer:coarse)').matches;
+  $('cnt').textContent=phone?(net?.error?'離線':room?(connected?`線上 ${n}`:'連線中'):'單人'):full;
+  $('cnt').setAttribute('aria-label',full);$('cnt').title=full;
   if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=net?.error?'Firebase: '+net.error:room&&connected?`城裡現在有 ${R.size} 位玩家`:(room?'正在連線到 REAL CITY…':'單人遊玩模式');
 }
 (async()=>{
@@ -2142,7 +2150,9 @@ function loop(now){
   featherStep(dt);
   E.sort((a,b)=>a.y-b.y);
   for(const e of E)e.draw?e.draw():e.tree?drawTree(e.x,e.y):e.pole?drawPole(e.pole,t):e.pig?drawPig(e.pig,e.col,now/1000,e.warn):e.feed?drawFeeder(e.feed,e.fi,t):(drawCharAt(e.x,e.y,e.lk,e.d,e.f,e.z,e.rot,e.daze,t,e.h,e.fe,e.na),e.pp&&!e.rot&&drawPoop(e.x,e.y-(e.z||0),e.pp,e.ppT));
-  rpgDraw(now/1000,inV);if(inWorld&&!me.esc&&me.room<0)wade(me.x,me.y);for(const r of R.values())if(!r.esc)wade(r.x,r.y);
+  rpgDraw(now/1000,inV);
+  if(inWorld&&!me.esc&&me.room<0&&outdoorSeaBand(me.y))wade(me.x,me.y);
+  for(const r of R.values())if(!r.esc&&outdoorSeaBand(r.y))wade(r.x,r.y);
   drawCanopy();drawToss(t);
   drawFeathers();
   {const ns=now/1000;drawBubbles(ns,NS)}
