@@ -1,49 +1,62 @@
-# REAL CITY — One continuous world
+# REAL CITY — A city with a script. And a way out.
 
-**Your life. Your choice.** An original classroom game about routine, personal agency and the strange contradictions hidden inside a perfectly friendly city.
+An original multiplayer pixel-world game about ordinary routines, freedom and the unsettling similarities between people. Inspired by themes in *Free Guy* and *The Truman Show*, with original characters, interactions and narrative.
 
-**Play:** https://empath305.github.io/normal-day-exe/
+**Public game:** https://empath305.github.io/normal-day-exe/  
+**Source:** [free-city/index.html](free-city/index.html)
 
-There is **one game world and one canvas**, not a choice between separate games, a floating iframe, or a second perspective engine.
+## One continuous city
 
-## A day in the actual multiplayer city
+Players create a pixel character and enter **one shared REAL CITY**, with walkable streets, vehicles, human and NPC interactions, beaches, pigeons, buildings and interior rooms. Entering a location opens its *location-specific close-up* for conversation and physical puzzles; closing that scene returns the **same avatar to the same city**, not to another URL or an independent game. There are no iframe mini-games.
 
-After customizing your avatar you wake in a dorm room in the same top-down pixel city as the other Firebase-connected players. You can walk out the door, explore, enter shops and buildings, interact with residents and look closely at ordinary objects. The city remains live during inspection.
+The revised experience integrates the supplied `REAL CITY 草稿.html` into the existing site:
 
-The city's *real, walkable interiors* now include:
+- **Student / worker paths:** different schedules, housing, classroom or office experiences; role likelihood can be changed in the sound/settings panel for demos.
+- **Daily life:** dorm/apartment, breakfast food court, university, convenience store, food-service shift, workplace, seaside and optional city leisure.
+- **Environmental interactions:** menu and order slip, eraser, torn book pages, drink appliance, work badge and sink, recurring computer, other ordinary objects.
+- **Environmental exits:** explore the sea, follow the unusually behaved white pigeon or find a hidden way through familiar places.
+- **THE OTHER SIDE:** a real destination within the same city world; dialogue and scenes are connected to the narrative state.
+- **Collective ending:** 13 simultaneously present departing characters gradually destabilize the city, and a departing player can observe others.
+- **Sound:** layered audio controls; accessibility-oriented touch joystick and landscape layout.
+- **Continue later:** progress is stored in the player's own browser. Use the in-game reset control to start a fresh story.
 
-- **Residence**: alarm, MY LIFE calendar, identical wardrobe, poster, yearbook, recursive computer, bed.
-- **Breakfast shop**: owner, preprinted slip, tiny eraser, customer quietly changing an order. Rub the slip to enter a personally chosen meal.
-- **University classroom**: repeating professor speech, students, textbook with draggable pages, a hidden way beyond the classroom.
-- **Convenience store**: bottled tea, strange fictional appliance, cashier, absent lunch break and a hidden otherworldly entrance.
-- **Food-service workplace**: manager, recurring orders, job badge, wash sink and a coworker who quietly changes their situation.
-- **THE OTHER SIDE**: a genuine room on the same map (the darkened house), with simulated monitors and other characters who have different views of freedom.
+The gameplay uses one browser page with an outdoor top-down city canvas and close-up interior scene canvas **inside that same page**. The perspective change is a room interaction, not another website.
 
-Other city locations, characters, vehicles, emotes and multiplayer interactions remain part of this same city. Entering THE OTHER SIDE transports the same avatar to a room on the map; it is not a new game or an iframe. Object close-ups pause movement only while the player interacts.
+## Multiplayer: Firebase
 
-## Gameplay principles
+GitHub Pages hosts the static client. Multiplayer uses the existing project's **Firebase Anonymous Authentication + Realtime Database** via `free-city/firebase-room-adapter.js`, replacing the uploaded draft's environment-specific room service.
 
-There are no glowing clues, "awareness" meters, mandatory quest targets or automatic win conditions. The ordinary schedule repeats when the player goes to bed, but discoveries, personal notes and altered possibilities persist locally. Players may explore or make discoveries out of sequence.
+- Config: `free-city/firebase-config.js`
+- Database: `freecity/rooms/classroom-test/players`
+- Rules: `free-city/firebase.database.rules.json`
+- Older rules: the adapter falls back to the existing presence schema; the synchronized departure notification uses the already authorized incident stream.
+- For full role, stage and departure-status synchronization, publish the updated **database rules** to Firebase Console. Updating the file in GitHub does **not** update rules deployed to Firebase.
+- Anonymous identity and disconnect cleanup remain enabled. The 30-person room limit in client UI is not a server-enforced quota.
 
-**Controls**: WASD / arrow keys or tap-and-hold to walk; **E**, **EXAMINE** or directly tap a nearby object; **MY LIFE** opens the in-game calendar. Mouse/touch drags enable special physical interactions.
+## Development and historical files
 
-## Multiplayer and Firebase
+| Path | Purpose |
+|---|---|
+| `free-city/index.html` | **Active** integrated city HTML/UI |
+| `free-city/real-city-draft-game.js` | **Active** merged city and narrative engine from the uploaded file |
+| `free-city/firebase-room-adapter.js` | **Active** Firebase multiplayer compatibility adapter |
+| `free-city/firebase-config.js` | Existing Firebase web app configuration |
+| `free-city/firebase.database.rules.json` | Authenticated player/event validation and optional new fields |
+| `archive/real-city-user-draft-20261214.html` | Exact original uploaded HTML |
+| `archive/free-city-before-draft-firebase.html` | Earlier stable Firebase one-map prototype |
+| `free-city/world-life.js`, `story.js` | Older experimental systems, not loaded in the merged game |
 
-Firebase Anonymous Authentication and Realtime Database remain the same as before. Avatar positions and actions share one room. Major narrative discoveries can register in the existing shared municipal incident stream, while private decisions and daily cycle are saved only in the player's browser.
-
-The nominal 30-player cap is not server-enforced; use abuse protection before public-scale use. Firebase project credentials and database rules remain in `free-city/`; do not commit private admin credentials.
-
-## Structure
-
-- `free-city/index.html`: the **only active game canvas** and multiplayer engine.
-- `free-city/world-life.js`, `world-life.css`: physically located object interactions and daily-life state.
-- `free-city/story.js`: background municipal event synchronization, without visible quest UI.
-- `free-city/firebase-config.js` and `firebase.database.rules.json`: real-time room settings.
-- `/real-city/` and the root `/` redirect to `/free-city/`.
-- Earlier independent experiments are archived for reference but not presented as separate playable modes.
+Legacy links `/real-city/` and `/free-city/life/` lead to the one live game. Do not revive `index.html.html` as another playable version.
 
 ## Verification
 
-`node scripts/check-firebase-integration.mjs` and `node scripts/check-real-city.mjs` are run by GitHub Actions. Real-device three-player acceptance testing is still required for new room-level interactions.
+```bash
+node scripts/check-firebase-integration.mjs
+node scripts/check-real-city.mjs
+```
 
-Inspired by themes from *Free Guy*, *The Truman Show* and *Bolt*. Original classroom project; not affiliated with the films.
+GitHub Actions runs these checks on commits and pull requests. Automated syntax/schema checks do not replace multi-device tests with two or more real players: entering scenes, leaving them, presence, in-game roles, the multiplayer exit counter and phone/landscape controls require acceptance testing.
+
+### Collaboration
+
+Original classroom group project. Do not copy copyrighted film imagery or audio into the site.

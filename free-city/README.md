@@ -1,27 +1,23 @@
-# REAL CITY — the single multiplayer game
+# REAL CITY — Single live multiplayer entry
 
-**There is no longer a separate first-person mode or game-within-a-game iframe.** All daily-life scenes, rooms and secrets exist in the physical canvas map of Free City.
+Open `/free-city/`, or the repository root redirect. The uploaded December 14 game source and the earlier Firebase city are **integrated** in this folder:
 
-## Player flow
+- `index.html` renders player creation, one walkable town, and contextual close-up scenes.
+- `real-city-draft-game.js` provides room navigation, student/worker routines, NPCs, seaside and pigeon exits, THE OTHER SIDE, and 13-player city collapse.
+- `firebase-room-adapter.js` maps the uploaded draft's peer APIs onto the original Firebase Anonymous Auth + RTDB.
+- `firebase-config.js` is the existing public Firebase web config.
+- `firebase.database.rules.json` needs to be published through Firebase Console if role/stage/escape fields should be sent directly. The adapter includes older-rules fallbacks, including an authenticated incident-based escape notification.
+- `world-life.js`, `world-life.css`, `story.js` and `life-bridge.js` are historical reference modules and **must not** run alongside the active game.
 
-1. Open the public site, customize the avatar, and choose ENTER REAL CITY.
-2. The player wakes **inside the residence room**, at 07:30, in the same online city as everybody else.
-3. Walk outside and enter the café (breakfast shop), university building (class), convenience store (lunch), and food-service workplace (shift). You may visit in any order.
-4. Inspect things with E, EXAMINE or by tapping an object near the avatar; some ordinary objects can be dragged or rubbed.
-5. At night return to the residence, inspect the recursive game on the computer, and sleep to begin the next day.
-6. Unusual interactions can open THE OTHER SIDE, a walkable dark interior of a house in the **same** city. Characters and simulated surveillance displays remain available there.
+There is no iframe, second play URL, or separate online session for the life story. The 2D main city and location-triggered close-up views share the same avatar, state and room connection. A first-person close-up is a view *inside the same world*, not a separate site.
 
-No obvious clues, achievements or compulsory progress meter. Personal discoveries, date and schedule are stored locally.
+The source uploaded as `REAL CITY 草稿.html` is preserved intact at `archive/real-city-user-draft-20261214.html`. The pre-merge stable game is kept at `archive/free-city-before-draft-firebase.html`.
 
-## Components
+## Checks
 
-- `index.html` — original avatar editor, connected pixel city, NPCs, all buildings, actual shared Firebase position state.
-- `world-life.js` — mapped scene props, close-up interactions, routine and persistent choices, Firebase event additions.
-- `world-life.css` — close-ups layered over the same canvas.
-- `story.js` — municipal narrative / event sync; old glowing markers and report buttons are disabled.
-- `firebase-config.js`, `firebase.database.rules.json` — original three-person multiplayer config and security, unchanged.
-- `life/` and `life-bridge.js` are **archival, not loaded**; the old separate page now redirects to this game.
+```bash
+node scripts/check-firebase-integration.mjs
+node scripts/check-real-city.mjs
+```
 
-## Testing
-
-Run `node scripts/check-firebase-integration.mjs` and `node scripts/check-real-city.mjs`. Then test three separate devices in the same Firebase room, city movement, room entry, touch interaction, scratch gestures and THE OTHER SIDE. New interactions have not yet been independently verified on every phone type.
+**Manual acceptance**: first player chooses student or worker, second player joins the same room, both see each other outdoors, one enters/exits a building and resumes at the correct door, one uses a hidden exit, the departure count changes on the other player's screen. Verify on phones in landscape.
