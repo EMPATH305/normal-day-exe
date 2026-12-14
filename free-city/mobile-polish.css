@@ -157,3 +157,33 @@ button,.ob,.sop,.it,.mb,.ab,.hb{touch-action:manipulation}
   .ob,.go,.hb{min-height:44px}
   #touchHelp{max-height:calc(100dvh - 84px);overflow-y:auto}
 }
+
+/* Touch-first in-game screens: not a desktop popup shrunk onto a phone. */
+#cookTouch{display:none}
+@media(pointer:coarse){
+ #rmod .rbox{display:flex;flex-direction:column;overflow:hidden;width:min(640px,100%);max-height:100%;min-height:0;padding:0}
+ #rmc{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:16px 18px;font-size:16px;line-height:1.55}
+ #rmc h2{font-size:24px}#rmc h3{font-size:20px}
+ #rmc .fine,#rmc .sub,#rmc .phd,#rmc .add{font-size:15px}
+ #rmc ul,#rmc ol{columns:1}#rmc li{padding:10px 6px;flex-wrap:wrap}
+ #rmc input[type=checkbox]{width:24px;height:24px;flex-shrink:0;vertical-align:middle}
+ #rmb{position:static;flex:0 0 auto;max-height:40dvh;overflow-y:auto;margin:0;padding:10px 16px;border-top:2px solid var(--ink)}
+ #rmb .sop{min-height:48px;font-size:16px;white-space:normal}
+ #scn .it{min-height:44px;font-size:15px}
+ #cookTouch:not([hidden]){display:flex;align-items:center;gap:8px;padding:8px;background:#1d2433;color:#fff;border:2px solid #ffd43b;border-radius:10px;z-index:3}
+ #cookTouch button{min-height:48px;min-width:100px;padding:6px 12px;border:2px solid #1d2433;border-radius:8px;background:#ffd43b;color:#1d2433;font-size:16px;font-weight:800}
+ #cookTouch button:disabled{opacity:.65}
+ #cookTouch span{font-size:14px;font-weight:700}
+ #scwrap:has(#sdlg:not([hidden])) #cookTouch,#scn:has(~ #rmod:not([hidden])) #cookTouch{display:none!important}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ #rmod .rbox{width:100%;max-height:100%}
+ #scn #cookTouch{position:relative;flex:0 0 auto;margin:8px 10px;justify-content:space-between}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ #rmod .rbox{width:min(900px,100%);max-height:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,29%);grid-template-rows:minmax(0,1fr)}
+ #rmod #rmc{padding:14px 18px}
+ #rmod #rmb{border-top:0;border-left:2px solid var(--ink);max-height:none;display:flex;flex-direction:column;justify-content:flex-start;flex-wrap:nowrap;padding:10px;overflow-y:auto}
+ #rmb .sop{flex:0 0 auto;width:100%;text-align:center}
+ #scn #cookTouch{position:absolute;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90%;padding:4px 8px}
+}
