@@ -90,6 +90,15 @@
                 "$other": {
                   ".validate": false
                 }
+              },
+              "esc": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+              },
+              "st": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0"
+              },
+              "ro": {
+                ".validate": "newData.isString() && (newData.val() === 'student' || newData.val() === 'work')"
               }
             }
           },
