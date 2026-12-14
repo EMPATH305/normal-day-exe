@@ -24,7 +24,13 @@ for(const name of ['SCX.dorm','SCX.bfast','SCX.class','SCX.store','SCX.job','SCX
 for(const id of ['seaTick','gpTick','toOther','othCheck','collapseTick','enterSpectate','drawCollapseWorld','drawCollapseScreen'])
  assert(game.includes('function '+id+'('),'Missing environmental freedom/discovery mechanic: '+id);
 assert(game.includes('const ESC_MAX=13'),'The 13-person shared departure ending is missing');
-assert(game.includes('function escCount()')&&game.includes('for(const r of R.values())if(r.esc)n++'),'Escape count must consider other players');
+assert(game.includes('function escCount()')&&game.includes('const ESCM=new Map()'),'Escape count must use the persistent departure ledger');
+assert(game.includes('function escPrune()')&&game.includes('function escMark(')&&game.includes('function escPack('),'Persistent departure ledger is incomplete');
+assert(game.includes('function escRemote(')&&game.includes('function escNewGen('),'Remote departure and reset handling missing');
+assert(game.includes("addEventListener('realcity:esc-sync'"),'Firebase event replay is not connected to gameplay');
+assert(game.includes('escNewGen(Date.now())'),'New-game shared reset is missing');
+assert(game.includes("localStorage.setItem('realcity-escm'"),'Departures are not persisted locally');
+assert(game.includes('pid:PID,eg:EG,ec:escPack()'),'Departures are not sent through game presence');
 assert(game.includes('function sceneTick(')&&game.includes("document.body.classList.add('insc')"),'Interactive room rendering is not physically connected');
 assert(game.includes('function drawBubbles(')&&game.includes('function drawPig(')&&game.includes('function beachEnts('),'City ambience and NPC interactions lost');
 assert(game.includes('function joyShow(')&&html.includes('id="joy"'),'Touch joystick lost');
@@ -43,5 +49,12 @@ assert(!game.includes('localStorage.setItem=(k,v)'), 'Restart must not override 
 assert(src('archive/real-city-user-draft-2-20261214.html').includes('window.claude'),'The unmodified uploaded source must be archived');
 assert(src('archive/real-city-active-before-draft2-20261214.js').includes('window.REAL_CITY_ROOM_BRIDGE?.use'),'Previous working Firebase world backup missing');
 assert(src('archive/free-city-active-before-draft2-20261214.html').includes('firebase-room-adapter.js'),'Previous HTML backup missing');
+assert(game.includes('S.asm')&&game.includes('組裝中…')&&game.includes('煎肉中…'),'Interactive food-service cooking stages missing');
+assert(game.includes('① 點煎台：煎肉')&&game.includes('② 點備料台：組裝漢堡')&&game.includes('③ 點出餐口：出餐'),'Cooking minigame instructions missing');
+assert(!game.includes('localStorage.setItem=(k,v)'),'Do not override browser storage');
+const original3=src('archive/real-city-user-draft-3-20261214.html');
+assert(original3.includes('window.claude&&window.claude.use')&&original3.includes('pid:PID,eg:EG,ec:escPack()'),'Original draft 3 was not fully backed up');
+assert(src('archive/free-city-active-before-draft3-20261214.html').includes('firebase-room-adapter.js'),'HTML rollback backup missing');
+assert(src('archive/real-city-active-before-draft3-20261214.js').includes('window.REAL_CITY_ROOM_BRIDGE?.use'),'Game rollback backup missing');
 new Function(game);
-console.log('PASS: one REAL CITY, student/worker life paths, bilingual UI, revised pigeon exit, player effects, remote demo and backups.');
+console.log('PASS: one REAL CITY, bilingual lives, new cooking sequence, persistent departures, reset, Firebase replay and backups.');
