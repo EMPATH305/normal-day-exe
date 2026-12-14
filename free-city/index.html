@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REAL CITY</title>
 <meta name="description" content="REAL CITY is a connected bilingual fantasy pixel city of scripted routines, player choices, hidden escapes and shared endings.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 <div id="hud" class="hud" hidden>
   <div class="pill"><b>REAL CITY</b><span id="clk" class="clk"></span><span id="dot" class="dot"></span><span id="cnt">單人模式</span></div>
-  <div class="tools"><button id="phn" class="hb">手機</button><button id="snd" class="hb" aria-expanded="false" aria-controls="sp">音效設定</button></div>
+  <div class="tools"><button id="touchHelpToggle" class="hb" type="button" aria-label="手機操作說明" aria-controls="touchHelp" aria-expanded="false">?</button><button id="phn" class="hb">手機</button><button id="snd" class="hb" aria-label="音效、語言及遊戲設定" aria-expanded="false" aria-controls="sp">音效設定</button></div>
 </div>
 <style>
 .sp{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:10px;z-index:8;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
@@ -224,5 +224,15 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .lng{display:flex;gap:6px}.lng button{min-height:40px;padding:0 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:900;font-size:14px}.lng button.on{background:var(--blue);color:#fff}
 .lngrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:700;font-size:14px}
 </style>
+<!-- Mobile guidance is part of the existing game, never a second play mode. -->
+<div id="touchHelp" hidden role="dialog" aria-modal="false" aria-label="手機操作指南">
+  <strong id="touchHelpTitle">手機操作指南</strong>
+  <div class="tips"><span aria-hidden="true">🕹️</span><p id="touchHelpMove">左下角搖桿移動角色，也能點擊地面前進。</p></div>
+  <div class="tips"><span aria-hidden="true">👆</span><p id="touchHelpAction">走到建築入口進入；右側按鈕可以互動、說話與表情。</p></div>
+  <div class="tips"><span aria-hidden="true">📱</span><p id="touchHelpRotate">直向和橫向都能玩；橫向看得到更寬的城市。</p></div>
+  <button id="touchHelpClose" type="button">開始探索</button>
+</div>
+<link rel="stylesheet" href="mobile-polish.css">
+<script defer src="mobile-polish.js"></script>
 </body>
 </html>
