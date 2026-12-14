@@ -1,5 +1,22 @@
 # REAL CITY — Single live multiplayer entry
 
+## REAL CITY 草稿 3 — 2026-12-14
+
+This version updates **the existing playable REAL CITY** (not a second mini-game, iframe or new website):
+
+- **Food-service work is playable:** cook the patty, assemble a burger, hand it through the serving window, and repeat the work shift. On-screen stage hints make the three steps visible during a classroom demonstration.
+- **Departures accumulate:** each player's persistent browser ID and a short-lived shared departure ledger feed the **13-player city-collapse ending**. The count can survive another player's disconnection and is deduplicated by player ID.
+- **Shared new-game reset:** the in-game settings now include a two-step confirmation to start a fresh group demonstration, synchronized with an epoch message.
+- **Firebase backend retained:** the older Claude room API in the uploaded prototype is replaced with the existing Firebase Anonymous Authentication and Realtime Database room. The adapter supports four levels of database-rules compatibility, and records departures/resets as authenticated room incidents.
+- **Previous features kept:** Chinese/English UI, student/worker routines, pigeon and sea escape routes, contextual interior close-ups in the same city, multiplayer avatar movement, sound and mobile joystick.
+
+**Rules deployment:** `free-city/firebase.database.rules.json` adds optional `pid`, `eg` and `ec` fields. Publishing to GitHub alone does not deploy these Realtime Database rules to Firebase Console. When old rules are still active, the adapter automatically omits unsupported fields but uses the previously authorized event stream to synchronize depart/reset actions; older records are limited to the most recent events, so this is a classroom demo, not a permanent authoritative game ledger.
+
+**Recover previous version:** `archive/real-city-user-draft-3-20261214.html` stores the exact user upload; `archive/free-city-active-before-draft3-20261214.html` and `archive/real-city-active-before-draft3-20261214.js` preserve the previous deployed version.
+
+Checks: `node scripts/check-real-city.mjs`, `node scripts/check-firebase-integration.mjs` and `node scripts/check-escape-sync.mjs`. Automated checks include a simulated Firebase connection but **do not replace real three-device testing**.
+
+
 ## REAL CITY Draft 2 — December 14, 2026
 
 The uploaded **REAL CITY 草稿 2.html** has been integrated into the same live multiplayer page, not published as a second playable version.

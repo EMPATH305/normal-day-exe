@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>REAL CITY</title>
-<meta name="description" content="REAL CITY, an original multiplayer fantasy pixel world featuring daily routines, bilingual play, and hidden paths to freedom.">
+<meta name="description" content="REAL CITY is a connected bilingual fantasy pixel city of scripted routines, player choices, hidden escapes and shared endings.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 <style>#b-pu.rpg{background:#ffd23f!important;color:#5a1d00!important}</style>
 <style>#rtoast{z-index:30!important}#sp{z-index:46!important}</style>
-<!-- Reuse the existing Firebase project and classroom multiplayer room. -->
+<!-- Single REAL CITY world; the original Firebase multiplayer backend. -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -219,6 +219,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (orientation:portrait) and (pointer:coarse){#rotov{display:flex}}
 </style>
 <div id="rotov"><i></i><b>請把手機轉成橫向</b><span>REAL CITY 需要橫向畫面才能遊玩</span></div>
+<style>@media (pointer:coarse){html body .pill #cnt{display:inline;font-size:11px;white-space:nowrap}}</style>
 <style>
 .lng{display:flex;gap:6px}.lng button{min-height:40px;padding:0 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:900;font-size:14px}.lng button.on{background:var(--blue);color:#fff}
 .lngrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:700;font-size:14px}

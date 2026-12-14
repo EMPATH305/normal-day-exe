@@ -173,6 +173,27 @@
               },
               "tl": {
                 ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 13 && newData.val() % 1 === 0"
+              },
+              "pid": {
+                ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 12 && newData.val().matches(/^[a-z0-9]+$/)"
+              },
+              "eg": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 600000"
+              },
+              "ec": {
+                ".validate": "newData.hasChildren()",
+                "$index": {
+                  "0": {
+                    ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 12 && newData.val().matches(/^[a-z0-9]+$/)"
+                  },
+                  "1": {
+                    ".validate": "newData.isNumber() && newData.val() >= now - 10800000 && newData.val() <= now + 600000"
+                  },
+                  ".validate": "newData.hasChildren(['0','1'])",
+                  "$other": {
+                    ".validate": false
+                  }
+                }
               }
             }
           },
