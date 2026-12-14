@@ -1,5 +1,19 @@
 # REAL CITY — Single live multiplayer entry
 
+## 手機展示準備（2026-12-15）
+
+- 使用同一個正式網址 `https://empath305.github.io/normal-day-exe/free-city/`，不必下載 App。
+- **直向可以遊玩**：不再用全螢幕旋轉提示擋住遊戲；橫向仍可獲得更寬的地圖視野。
+- 左下搖桿移動，亦可點擊地面前往目的地；右側是表情／說話／推的按鈕。右上角的 **?** 可以重開手機操作指南。
+- 點擊建築並不能直接傳送：要走到門口進入。室內第一人稱場景可點擊或拖曽物件；直向的對話會移到遊戲畫面下方，橫向則顯示在右側。
+- iPhone Safari 與 Android Chrome 預期都可使用，**仍須用真機確認手勢、音效權限、效能及 Firebase 多人連線**；自動化模擬不能取代實測。
+- 重要修正：只有戶外海水範圍內的玩家才會產生水面效果。THE OTHER SIDE 與其他室內房間的玩家不再出現海水遮蓋。
+- 展示前請用至少兩部手機與一部電腦進入同一座城市：建立角色、彼此看見、走入室內、返回街道、切換直橫向；備一段遊戲操作錄影以防當天網路不穩。
+- 班上若同時遊玩，現有介面設有 **30 人上限**；這不是伺服器強制保證的容量，正式展示前應測試實際同時在線人數。
+
+QA：`node scripts/check-mobile-demo.mjs`（場景邊界與操作指南）及 `node scripts/check-mobile-browser.mjs`（真正 Chromium 觸控模式模擬）。
+
+
 ## REAL CITY 草稿 3 — 2026-12-14
 
 This version updates **the existing playable REAL CITY** (not a second mini-game, iframe or new website):
