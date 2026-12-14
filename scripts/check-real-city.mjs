@@ -16,7 +16,7 @@ assert(game.includes('const T=32,MW=64,MH=44'),'Original shared tile city and wo
 assert(game.includes("const ROOMS=[]")&&game.includes('function enterRoom('),'Walkable city interiors missing');
 assert(game.includes('SCN_BY_BLD=')&&game.includes('function openScene('),'First-person close-ups no longer bound to the city buildings');
 assert(game.includes('function closeScene(')&&game.includes('me.y+=6'),'Close-ups must return to the same city avatar');
-assert(game.includes('const STG=')&&game.includes('const STG_W='),'Both student and worker routines must be present');
+assert(game.includes('const STG=')&&game.includes('STG_W=['),'Both student and worker routines must be present');
 assert(game.includes("RCX.assignRole()")&&game.includes('realcity-ratio'),'Life-role branching was lost');
 for(const name of ['SCX.dorm','SCX.bfast','SCX.class','SCX.store','SCX.job','SCX.office','SCX.apt'])
  assert(game.includes(name),'Missing original interactive scene: '+name);
