@@ -21,20 +21,29 @@ assert(adapter.includes("firebase.auth().signInAnonymously()"),'Anonymous Authen
 assert(adapter.includes("firebase.database()"),'Realtime Database missing');
 assert(adapter.includes("freecity/rooms/"),'Firebase must use the existing shared classroom room');
 assert(adapter.includes("me.onDisconnect().remove()"),'Player presence cleanup missing');
-assert(adapter.includes("mode='existing'")&&adapter.includes("mode='basic'"),'Fallback for older Firebase rules missing');
+assert(adapter.includes("['extended',data]")&&adapter.includes("['compatible',compatible(data)]")&&adapter.includes("['existing',existing(data)]")&&adapter.includes("['basic',basic(data)]"),'Four-stage fallback for older Firebase rules missing');
 assert(adapter.includes("onConnection:")&&adapter.includes("onPeers:")&&adapter.includes("presence:p=>write(p)"),'Multiplayer room API incomplete');
 assert(adapter.includes("r.esc")===false,'Adapter should not share internal rendering objects');
 assert(config.includes('normal-day-free-city-default-rtdb.asia-southeast1.firebasedatabase.app'),'Incorrect Firebase project');
 const session=rules.rules.freecity.rooms['$roomId'].players['$sessionId'];
 assert(session['.write'].includes('auth.uid'),'Unauthenticated player writes are forbidden');
 assert(session['.validate'].includes("'uid'"),'Required presence fields missing');
-for(const prop of ['uid','lk','x','y','d','t','fe','pa','em','es','ph','ps','pu','esc','st','ro','pp','tl'])
+for(const prop of ['uid','lk','x','y','d','t','fe','pa','em','es','ph','ps','pu','esc','st','ro','pp','tl','pid','eg','ec'])
  assert(session[prop],'Missing Firebase rule: '+prop);
 assert(session.y['.validate'].includes('3072'),'Interior room coordinates blocked by rules');
 assert(game.includes('pp:me.pp|0')&&game.includes('tl:testL==null?-1:testL'),'New player effects and classroom demonstration must be sent');
 assert(adapter.includes('pp:Math.round(bounded(p.pp,0,3))'),'Poop effect was dropped from Firebase serialization');
 assert(adapter.includes('tl:Math.round(bounded(p.tl,-1,13,-1))'),'Shared demo value was dropped from Firebase serialization');
-assert(adapter.includes("'sc','pp','tl'"),'Older RTDB rules fallback must discard unsupported new keys');
+assert(adapter.includes("'sc','pp','tl'"),'Older RTDB rules fallback must discard unsupported old keys');
+assert(adapter.includes("['pid','eg','ec']"),'Compatible presence must remove fields not authorized by draft 2 rules');
+assert(adapter.includes("RC_LEAVE:")&&adapter.includes("RC_RESET:"),'Persisted event-based escape and reset sync missing');
+assert(adapter.includes("emitEscape({eg:"),'Replay must update the game even when peers are offline');
+assert(adapter.includes("announceLedger(p)"),'Writes must announce a new shared ledger generation');
 assert(session.pp['.validate'].includes('<= 3')&&session.tl['.validate'].includes('<= 13'),'Effect and demo data must be bounded');
+assert(session.pid['.validate'].includes('matches('),'Player IDs must be validated');
+assert(session.eg['.validate'].includes('now + 600000'),'Shared reset epoch cannot be an arbitrary future value');
+assert(session.ec['$index']['0']['.validate'].includes('matches('),'Escape record IDs are not validated');
+assert(session.ec['$index']['1']['.validate'].includes('now - 10800000'),'Escape record timestamps must expire');
+assert(rules.rules.freecity.rooms['$roomId'].events['$eventId']['.write'].includes('auth.uid'),'Shared events require authentication');
 new Function(game);new Function(adapter);new Function(config);
 console.log('PASS: Uploaded REAL CITY engine, deferred Firebase SDK, authenticated presence, room adapter and rules.');
