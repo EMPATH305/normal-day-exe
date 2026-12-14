@@ -581,8 +581,10 @@ function onPeers(ch){
 function hud(){
   const n=R.size+(inWorld?1:0);
   $('dot').classList.toggle('on',connected);
-  $('cnt').textContent=room?(connected?`線上 ${n} / ${CAP}`:'連線中…'):'單人模式';
-  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=room&&connected?`城裡現在有 ${R.size} 位玩家`:(room?'正在連線到自由城…':'');
+  const net=window.REAL_CITY_FIREBASE_STATE;
+  $('cnt').textContent=net?.error?'連線異常 · 可單人遊玩':room?(connected?`線上 ${n} / ${CAP}`:'連線中…'):'單人模式';
+  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=net?.error?'Firebase: '+net.error:
+    room&&connected?`城裡現在有 ${R.size} 位玩家`:(room?'正在連線到 REAL CITY…':'單人遊玩模式');
 }
 (async()=>{
   try{room=window.REAL_CITY_ROOM_BRIDGE?.use?await window.REAL_CITY_ROOM_BRIDGE.use('room'):null}catch(e){console.warn('REAL CITY room connection',e);room=null}
