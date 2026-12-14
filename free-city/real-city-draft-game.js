@@ -1941,7 +1941,7 @@ $('endgo').addEventListener('click',()=>{SFX.click();$('endov').hidden=true;if(!
 // 重新開始：清除自己的遊戲進度，從第 1 天被鬧鐘叫醒
 {const sp=$('sp');if(sp){const b=document.createElement('button');b.type='button';b.textContent='重新開始遊戲（清除我的進度）';b.style.cssText='width:100%;min-height:44px;margin-top:10px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;color:#c92a2a';
   let arm=0;b.addEventListener('click',()=>{SFX.click();if(!arm){arm=1;b.textContent='再按一次確認：所有進度都會清除';b.style.background='#ffe3e3';setTimeout(()=>{arm=0;b.textContent='重新開始遊戲（清除我的進度）';b.style.background='#fff'},4000);return}
-    try{const o=localStorage.setItem.bind(localStorage);localStorage.setItem=(k,v)=>{if(k!=='realcity-v1')o(k,v)};localStorage.removeItem('realcity-v1')}catch(e){}location.reload()});sp.appendChild(b)}}
+    try{localStorage.removeItem('realcity-v1')}catch(e){}location.reload()});sp.appendChild(b)}}
 // 崩解時，跟店員、主管、阿姨等 NPC 的對話也會壞掉
 const DLG_LOST=[' ……我剛剛說到哪了？',' ……你是誰？',' ……今天是第幾天？',' ……',' ……這句話我好像說過了。'];
 function dlgGlitch(s){s=String(s);const v=cSev();if(v<=0)return s;const p=v*.32;
