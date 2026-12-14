@@ -8,7 +8,7 @@
 const config=window.FREE_CITY_FIREBASE||{};
 const cfg=config.config||{},id=config.room||'classroom-test';
 const enabled=typeof firebase!=='undefined'&&!!cfg.apiKey&&!!cfg.databaseURL&&/^[a-z0-9-]{3,32}$/.test(id);
-const state=window.REAL_CITY_FIREBASE_STATE={ready:false,connected:false,error:null,room:id,uid:null};
+const state=window.REAL_CITY_FIREBASE_STATE={ready:false,connected:false,error:!enabled&&(cfg.apiKey&&cfg.databaseURL)?'Firebase SDK unavailable or room ID invalid':null,room:id,uid:null};
 const setError=e=>{state.error=String(e?.code||e?.message||e||'Unknown connection error').slice(0,130);console.warn('REAL CITY Firebase:',state.error)};
 const bounded=(v,lo,hi,d=0)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;
 const validLook=a=>Array.isArray(a)&&a.length===3&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<=1&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=2&&Number.isInteger(a[2])&&a[2]>=0&&a[2]<=2;
