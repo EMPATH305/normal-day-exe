@@ -59,6 +59,7 @@ function sanitize(p){
   z:Math.round(bounded(p.z,0,800)),r:bounded(p.r,-200,200),
   k:p.k?1:0,h:Math.round(bounded(p.h,0,3)),
   fe:Math.round(bounded(p.fe,0,3)),pa:p.pa?1:0,
+  pp:Math.round(bounded(p.pp,0,3)),tl:Math.round(bounded(p.tl,-1,13,-1)),
   em:Math.round(bounded(p.em,0,4)),es:Math.round(bounded(p.es,0,2147483647)),
   ph:Math.round(bounded(p.ph,-1,7,-1)),ps:Math.round(bounded(p.ps,0,2147483647))};
  if(p.pu&&/^[a-z0-9-]{1,36}$/.test(String(p.pu.to||''))&&Number.isFinite(+p.pu.dx)&&Number.isFinite(+p.pu.dy))
@@ -79,7 +80,7 @@ function sanitize(p){
  return a;
 }
 const basic=p=>({uid:p.uid,lk:p.lk,x:p.x,y:p.y,d:p.d,z:p.z,r:p.r,k:p.k,h:p.h});
-const existing=p=>{const q={...p};for(const k of ['esc','st','ro','np','rg','fx','gp','sc'])delete q[k];return q};
+const existing=p=>{const q={...p};for(const k of ['esc','st','ro','np','rg','fx','gp','sc','pp','tl'])delete q[k];return q};
 async function write(p){
  if(!me||!authUid||!state.connected)return;
  const data=sanitize(p);

@@ -167,6 +167,12 @@
               },
               "sc": {
                 ".validate": "newData.isString() && newData.val().length <= 12 && newData.val().matches(/^[a-z]*$/)"
+              },
+              "pp": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+              },
+              "tl": {
+                ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 13 && newData.val() % 1 === 0"
               }
             }
           },

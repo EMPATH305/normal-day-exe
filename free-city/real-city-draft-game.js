@@ -3,6 +3,22 @@ const T=32,MW=64,MH=44,WW=MW*T,WH=MH*T,CAP=30,SPEED=84;
 const IY0=MH+4,IH=48,WH2=(IY0+IH)*T;
 const IN={"enter": "進入", "exit": "離開", "menu": ["今日特調", "咖啡", "咖啡", "還是咖啡"], "lift": "電梯維修中", "vault": "金庫", "elev": "2F 尚未生成", "void": "此區域尚未載入", "h24": "24H 營業"};
 const $=id=>document.getElementById(id);
+/* ---------- 語言切換（中文／English） ---------- */
+let LANG=(()=>{try{return localStorage.getItem('realcity-lang')==='en'?'en':'zh'}catch(e){return'zh'}})();
+const EN={"%・學生": "% · Student", "':'推": "Push", "/ 13 人（全場同步）": "/ 13 (synced for everyone)", "08:59　18:00": "08:59  18:00", "0?'發射": "Fire", "1. 記住標準答案": "1. Memorise the standard answer", "19:00 開放": "Opens 19:00", "2. 不要擅自離開座位": "2. Do not leave your seat", "23:30–07:30　睡眠": "23:30–07:30  Sleep", "24H 營業": "OPEN 24H", "2F 尚未生成": "2F NOT GENERATED", "F・剩": "F · left", "REAL CITY 三字經": "REAL CITY Three-Word Classic", "REAL CITY 出版": "REAL CITY Press", "REAL CITY 已經完全崩解。": "REAL CITY has completely collapsed.", "REAL CITY 需要橫向畫面才能遊玩": "REAL CITY needs landscape mode to play", "REAL 企業": "REAL Corp", "REAL 公寓": "REAL Apartments", "REAL 大學": "REAL University", "REAL 大學・教室": "REAL University · Classroom", "REAL 餐飲": "REAL Food Service", "WASD／方向鍵移動，或點一下地面走過去": "WASD / arrow keys to move, or tap the ground to walk there", "— 人生流程圖 —": "— Life Flowchart —", "……今天是第幾天？": " ...what day is it today?", "……你是誰？": " ...who are you?", "……好吵。": "...so loud.", "……我剛剛說到哪了？": " ...where was I?", "……系統叫我推的。": "...the system told me to.", "……這句話我好像說過了。": " ...I think I've said this before.", "← 美食街": "← Food Court", "▲ 監視螢幕": "▲ Monitors", "▲ 走出去": "▲ Walk out", "▶ 進入 REAL CITY": "▶ Enter REAL CITY", "◀ 回到城市": "◀ Back to the city", "☀ 早安！新的一天開始了。": "☀ Good morning! A new day has begun.", "☀ 晴 26°C　降雨機率 0%": "☀ Sunny 26°C  Rain 0%", "★ 歡迎來到電玩城 ★": "★ Welcome to the Arcade ★", "、": ", ", "《如何獨立思考》": "How to Think Independently", "「": "\"", "」喔？我們這邊沒有在賣耶……我幫你多煎一個蛋好了。": "\"? We don't sell that here... I'll fry you an extra egg instead.", "」調整為：": "\" has been adjusted to:", "一共 35 元，謝謝光臨！要記得好好吃飯喔。": "That's 35 dollars, thank you! Remember to eat properly.", "一塊用過的橡皮擦。": "A used eraser.", "一張只畫了一半的城市地圖。另一半是空白的。": "A city map with only half drawn. The other half is blank.", "三明治": "Sandwich", "上一位": "Previous", "上一季目標：跟上上季一樣。": "Last quarter's goal: same as the quarter before.", "上上季目標：（檔案不存在）": "The quarter before: (file not found)", "上學": "School", "上班族": "Office worker", "上班族的家": "Office worker's home", "上班：打卡、晨會": "Work: clock in, morning meeting", "上班：處理報表": "Work: process reports", "上面什麼都沒有。": "There is nothing on it.", "下一位": "Next", "下午工作：到自己的座位處理報表。": "Afternoon work: go to your desk and process the reports.", "下次見！": "See you next time!", "下班回家": "Go home from work", "主管": "Manager", "交給阿姨": "Hand it to the owner", "人之初，當努力。": "At birth, work hard.", "人人異，行必同。": "Each is different, all act the same.", "今天一樣珍珠奶茶嗎？半糖少冰？": "Bubble tea as usual? Half sugar, less ice?", "今天又是同一天…": "Same day again...", "今天天氣真好。": "Nice weather today.", "今天好忙喔。": "So busy today.", "今天是我女兒的生日，謝謝你們做的餐。": "It's my daughter's birthday today. Thank you for the meal.", "今天的報表已經完成。": "Today's report is already done.", "今天要不要去圖書館？還是就這樣坐著？": "Want to go to the library today? Or just sit here?", "今天風有點大。": "Bit windy today.", "今日": "Today", "今日口味": "Today's flavours", "今日營業結束": "Closed for today", "今日特調": "Today's special", "今日進度": "Today's progress", "今晚 19:00 開放。": "Opens tonight at 19:00.", "介面按鈕": "Interface", "以上內容，期末會考。": "All of this will be on the final exam.", "以下是 SYSTEM 為你安排好的今日行程，請依序完成。第一步：": "Here is the schedule SYSTEM has planned for you today. Please complete it in order. First step: ", "休息區": "Lounge", "休息時間：": "Break time:", "伸展區": "Stretching", "位玩家": "players", "你一直往前走，海面裂開了。": "You kept walking forward, and the sea split open.", "你不該站在這裡。": "You shouldn't stand here.", "你也看到了嗎？": "Did you see that?", "你今天不趕時間喔？": "Not in a hurry today?", "你回到了城市。一切跟剛才一模一樣。": "You're back in the city. Everything is exactly the same.", "你坐下來，慢慢把午餐吃完。窗外的人還是匆匆走過。": "You sit down and slowly finish your lunch. People outside still hurry past.", "你好！": "Hi!", "你抽出幾張看了看：每一張上面的時間都一樣，連還沒到的日子都已經蓋好章了。": "You pull out a few: every card has the same times, and even days that haven't come yet are already stamped.", "你擋路了": "You're in my way", "你有沒有想過，外面那些人其實不一定覺得自己不自由？": "Have you ever thought the people out there might not feel unfree at all?", "你正在看一位 NPC。它不知道你在看它。": "You are watching an NPC. It doesn't know you're watching.", "你的": "Your ", "你認為人生的意義是什麼？": "What do you think is the meaning of life?", "你跟著白鴿，走進了牠啄出來的洞。": "You followed the white pigeon into the hole it pecked open.", "你都不休息嗎？": "Don't you ever take a break?", "你：第": "You: #", "來喔！今天一樣牛肉麵嗎？": "Come on in! Beef noodles as usual?", "依照標準答案行動，": "Follow the standard answer,", "便利商店": "Convenience store", "便當": "Bento", "信箱": "Mailboxes", "修改起床時間": "Change wake-up time", "個人離開了。": " people have left.", "個聲音": "voice", "借過！": "Excuse me!", "做你自己": "BE YOURSELF", "備註": "Notes", "先不要": "Not yet", "全勤": "Perfect", "全勤獎": "Perfect Attendance Award", "全部靜音": "Mute all", "公司：REAL 企業": "Office: REAL Corp", "公告欄": "Notice board", "其他": "Other", "其實我還是會去上課，只是現在是我自己決定的。": "I still go to class, but now it's my own decision.", "再按一次確認：所有進度都會清除": "Tap again to confirm: all progress will be erased", "再等等": "Not yet", "冰淇淋": "Ice Cream", "冷藏飲料": "Chilled drinks", "冷飲": "Cold drinks", "出口": "Exit", "出生": "Birth", "出餐口": "Pickup", "別相信 NPC": "Don't trust the NPCs", "到店時間 08:30:41": "Arrived 08:30:41", "刺蝟頭": "Spiky", "剛剛誰推我？": "Who just pushed me?", "創意思考與自主學習": "Creative Thinking & Independent Learning", "加油站": "Gas Station", "包裝上寫著：享受生活中的片刻美好。": "The label says: Enjoy life's little moments.", "午餐：已略過": "Lunch: skipped", "南投的養雞場，凌晨四點收的。今天剩不多了。": "From a chicken farm in Nantou, collected at 4 a.m. Not many left today.", "又來了。": "Again.", "取消": "Cancel", "另一邊": "The Other Side", "叫號": "Queue no.", "可是我點的不是這個……": "But that's not what I ordered...", "台北": "Taipei", "右上角翹起來了，後面是白色的牆。": "The top-right corner is peeling. Behind it is a white wall.", "各位同學，大學最重要的就是培養獨立思考的能力。": "Students, the most important thing in university is learning to think independently.", "各位早安，今天的晨會只有一個重點。": "Good morning, everyone. Today's meeting has only one point.", "各位，今天是非常重要的一天！每一份餐點都代表我們對顧客的承諾，希望大家拿出最好的自己。公司就像一個大家庭，只要大家願意多付出一點，我們就能一起變得更好。辛苦大家了，今天也請全力以赴！": "Everyone, today is a very important day! Every meal is our promise to the customer, so please bring your best. This company is like a big family. If everyone gives a little more, we can all get better together. Thank you for your hard work. Give it your all again today!", "同事": "Coworker", "同事 A": "Coworker A", "同事 B": "Coworker B", "同事們": "Coworkers", "同學，今天一樣排骨便當嗎？": "Pork chop bento as usual?", "名": "", "吐司": "Toast", "咖啡": "Coffee", "咖啡又是一樣的味道": "The coffee tastes the same again", "咖啡機": "Coffee machine", "咖啡豆": "Coffee beans", "員工不是機器": "Employees are not machines", "員工手冊": "Employee Handbook", "員工是我們最重要的資產。": "Our employees are our most important asset.", "員工編號：RC-0830": "Employee ID: RC-0830", "唉。": "Sigh.", "啄、啄、啄": "Peck, peck, peck", "啊，滿福堡今天賣完了欸，換薯餅好不好？": "Oh, the sausage muffins are sold out today. How about a hash brown?", "問：人生的意義是什麼？": "Q: What is the meaning of life?", "啞鈴": "Dumbbells", "喔？你今天想吃不一樣的啊，好啊，我看看。": "Oh? Something different today? Sure, let me see.", "單人模式": "Solo mode", "嗯。": "Mm.", "嗯？你每天都點這個啊。": "Hm? You order this every day.", "嘿嘿。": "Heh.", "因此，請大家記住投影片上的標準答案。": "So please memorise the standard answer on the slide.", "圖書館": "Library", "在 REAL CITY，你可以體驗真正自由的人生！": "In REAL CITY, you can experience a truly free life!", "在室內走動": "Walking indoors", "在街上走動": "Walking on the street", "垃圾桶裡塞滿了做好、卻沒有人吃的漢堡。": "The bin is full of burgers that were made but never eaten.", "城裡現在有": "In town now:", "報紙": "Newspapers", "報表": "Report", "報表_最終版_最終版(3).xlsx": "report_FINAL_final(3).xlsx", "報表還沒完成，距離下班還有 3 列。": "The report isn't done. 3 more rows until you can leave.", "多思考，勿生疑。": "Think more, doubt never.", "大學生": "University student", "大廳": "Lobby", "天": " days", "天準時打卡": " days clocked in on time", "夾好了嗎？今天一樣豆干嗎？": "Done picking? Tofu as usual?", "夾娃娃": "Claw machine", "女": "Female", "女裝": "Women's", "奶茶": "Milk tea", "好": "OK", "好。": "OK.", "好了喔，趁熱吃！": "It's ready, eat it while it's hot!", "好了！": " is ready!", "好喔！我就知道你最喜歡這個。": "OK! I knew this was your favourite.", "好想下班": "I want to go home", "好想跟家人好好吃一頓飯，上次一起吃飯是過年。": "I wish I could have a proper meal with my family. The last time was Lunar New Year.", "如何成為": "How to Become", "如果你已經知道世界是怎麼運作的，那你現在想做什麼？": "If you already know how the world works, what do you want to do now?", "娛樂": "Entertainment", "存檔": "Saves", "學校：REAL 大學": "School: REAL University", "學生": "Student", "守規矩，循標準。": "Follow the rules and the standard.", "完成": "Done", "完成被安排的人生。": "Complete the life arranged for you.", "宜蘭的菜農種的，這週颱風，價錢漲了一點。": "Grown by farmers in Yilan. There was a typhoon this week, so the price went up a bit.", "客人": "Customer", "客廳": "Living room", "宿舍": "Dorm", "宿舍電腦": "Dorm computer", "對啊。": "Yeah.", "對啊，跟昨天一樣忙。": "Yeah, just as busy as yesterday.", "小心車子喔。": "Careful, cars.", "小心車子！": "Watch out for cars!", "小麥磨成的，從港口運來，再由貨車送到店裡。": "Milled from wheat, shipped to the port, then trucked to the shop.", "就能成為獨特的自己。": "and you will become your unique self.", "屏東的養豬場，清晨冷藏車送來。": "From a pig farm in Pingtung, delivered by refrigerated truck at dawn.", "展示測試：模擬已離開人數": "Demo test: simulate people who left", "工作": "Work", "工作準時率：100%": "Work punctuality: 100%", "工作牌": "Name badge", "已存在": "already exists", "已排入：23:59–00:00": "Scheduled: 23:59–00:00", "已為您將「": "Your \"", "已為您自動規劃最適合的人生。": "We have automatically planned the most suitable life for you.", "已離開": "Left", "帥哥美女，今天一樣是蛋餅加紅茶嗎？": "Hey there! Egg pancake and black tea as usual?", "店員": "Clerk", "座位區": "Seating", "廚房": "Kitchen", "建立時間 08:12:07": "Created 08:12:07", "建立時間：": "Created: ", "建立者：SYSTEM　｜": "Created by: SYSTEM  |", "張訂單。": " more orders.", "彰化的牧場。": "A dairy farm in Changhua.", "很好，大家都很清楚。散會，各自回座位。": "Good, everyone is clear. Meeting over, back to your desks.", "從好好吃飯開始。": "starts with eating well.", "從很遠的地方運來，經過很多人的手。": "Shipped from far away, through many people's hands.", "從未偏離任何行程的人": "Someone who never left the schedule", "微波的雞肉飯還不錯，不過你要是有時間，隔壁巷子的麵店更好吃。": "The microwave chicken rice is OK, but if you have time, the noodle shop in the next alley is better.", "忙完即可休息": "When the work is done", "快速加熱，節省您寶貴的時間": "Fast heating saves your precious time", "性別": "Gender", "恢復預設": "Reset", "您好，訪客請在這裡等候。……您要找誰？算了，大家都在忙。": "Hello, visitors please wait here. ...Who are you looking for? Never mind, everyone's busy.", "您的每一": "every one of", "您的身分，就是您的使命。": "Your identity is your mission.", "意見箱": "Suggestions", "愛心": "Heart", "感謝您對自己人生的負責。": "Thank you for being responsible for your life.", "慢走喔！明天見！": "Take care! See you tomorrow!", "成就": "Achievements", "我、我就知道你最喜……": "I, I knew you'd like...", "我不知道如果不上班，我是誰。": "I don't know who I am if I'm not working.", "我也想去海邊…": "I want to go to the beach too...", "我也想啊。我其實想去考咖啡師執照，只是班表一直排不開。": "I'd like to. I actually want to get a barista licence, but my shifts never allow it.", "我們一家難得一起出來吃飯。": "It's rare for our family to eat out together.", "我們在遊戲裡嗎？": "Are we in a game?", "我們每天坐在這裡看他們。但你有沒有想過，這是不是另一種循環？": "Every day we sit here and watch them. Have you ever wondered if this is just another loop?", "我們每天坐在這裡聊天。沒有人規定要聊什麼。": "We sit here and chat every day. Nobody tells us what to talk about.", "我們重視": "We value", "我其實很會畫畫，以前想當插畫家。": "I'm actually good at drawing. I used to want to be an illustrator.", "我其實想學吉他，下班都累到不想動。": "I want to learn guitar, but I'm too tired after work.", "我只想好好睡一覺，睡到自然醒那種。": "I just want a good night's sleep and to wake up naturally.", "我女兒今天第一次上台表演，我本來想去的。": "My daughter performed on stage for the first time today. I wanted to go.", "我好像走過這裡一百次了": "I think I've walked here a hundred times", "我好想在白天看一次海。": "I really want to see the sea in daylight just once.", "我存錢想去冰島看極光。": "I'm saving up to see the northern lights in Iceland.", "我就知道你最喜歡這個。": "I knew this was your favourite.", "我就知道我最喜歡這個。": "I knew this was my favourite.", "我很喜歡做菜，但不喜歡一直做一樣的漢堡。": "I love cooking, but not making the same burger over and over.", "我想點別的。": "I'd like something else.", "我昨天第一次蹺課，什麼事都沒發生。": "I skipped class for the first time yesterday. Nothing happened.", "我是真的人！": "I am a real person!", "我是真的很餓才來的，哈哈。": "I came because I was really hungry, haha.", "我每天都說明天再請假，已經說了三年。": "Every day I say I'll take leave tomorrow. I've said it for three years.", "我的家人": "My family", "我的腳好痠": "My feet hurt", "我第一次來這裡的時候，還以為自己終於破關了。可是後來才發現，根本沒有人告訴我接下來要做什麼。": "When I first came here, I thought I'd finally beaten the game. Then I realised nobody tells you what to do next.", "我要蛋餅加紅茶。": "Egg pancake and black tea, please.", "我還是每天去上課啊。只是現在，我知道自己也可以不去。": "I still go to class every day. It's just that now I know I don't have to.", "手機": "Phone", "打卡": "Clock in", "打卡卡": "Time card", "打卡卡　RC-1730": "Time card  RC-1730", "打卡成功。　（道具欄：打卡卡）": "Clocked in.  (Inventory: time card)", "打卡機的螢幕暗掉了，只顯示 --:--。": "The time clock's screen has gone dark. It only shows --:--.", "打卡機：今日已打卡　08:59": "Time clock: already clocked in today  08:59", "打工": "Part-time job", "把手機橫過來，畫面會更大。": "Turn your phone sideways for a bigger view.", "把打卡卡往下拖，送進碎紙機": "Drag the time card down into the shredder", "抹茶 55": "Matcha 55", "拿走": "Take it", "拿走早餐": "Take breakfast", "拿鐵": "Latte", "排行榜": "Leaderboard", "排隊處": "Queue here", "排骨便當": "Pork chop bento", "接待櫃台": "Front desk", "推": "Push", "推薦什麼午餐？": "What do you recommend for lunch?", "撿到火箭筒！按「發射」亂炸（3 發）": "Picked up a rocket launcher! Press FIRE (3 shots)", "擋到我了": "You're in my way", "收起": "Put away", "收銀": "Till", "收銀台": "Checkout", "效率 100%　準時率 100%": "Efficiency 100%  Punctuality 100%", "教室": "Classroom", "教授": "Professor", "新來的？這裡也有這裡的規矩。第一條：不要再回去那邊。每天早上九點，記得來看螢幕。": "New here? This place has rules too. Rule one: never go back. Come watch the screens at nine every morning.", "新品上市": "New arrivals", "新增": "Add", "新增行程": "Add an activity", "日期": "Date", "早　餐": "BREAKFAST", "早安。": "Good morning.", "早安啊！今天想吃什麼？": "Morning! What would you like today?", "早餐": "Breakfast", "早餐店": "Breakfast shop", "早餐店阿姨": "Breakfast shop owner", "早餐攤": "Breakfast stall", "明天應該也會很忙。": "Tomorrow will probably be busy too.", "是。": "Yes.", "晨會": "Meeting", "晨會還沒結束。": "The morning meeting isn't over yet.", "更好的自己": "a Better You", "更換鈴聲": "Change ringtone", "書報攤": "Newsstand", "書架上有很多不同的書。沒有一本寫著標準答案。": "The shelves hold many different books. None of them has a standard answer.", "書櫃": "Bookcase", "最喜……最喜……": "Favour... favour...", "最喜歡ㄓ███": "Favourite ███", "有時候我很懷念原本的生活。至少每天醒來的時候，我知道自己該做什麼。": "Sometimes I miss my old life. At least when I woke up, I knew what I was supposed to do.", "有目標，才有益。": "Have a goal, and you'll gain.", "服務櫃台": "Service desk", "服裝": "Outfit", "未來有無限可能": "Unlimited futures", "未來的欄位已經蓋好章了。": "Future rows are already stamped.", "本季目標": "This quarter's goal", "本季目標：跟上一季一樣。": "This quarter's goal: same as last quarter.", "本手冊適用於所有員工。": "This handbook applies to all employees.", "本月最佳員工": "Employee of the month", "本流程適用於所有人。": "This flowchart applies to everyone.", "東京": "Tokyo", "校園": "Campus", "格鬥機台": "Fighting game", "桌號：你": "Table: you", "業績": "Sales", "標準答案：": "Standard answer:", "標準答案：完成被安排的人生。": "Standard answer: complete the life arranged for you.", "機密": "Confidential", "機密文件請碎掉": "Shred confidential documents", "機密文件請碎掉。": "Shred confidential documents.", "橡皮擦": "Eraser", "檸檬汁": "Lemonade", "櫃台": "Counter", "歡迎光臨！照顧自己，從好好吃飯開始喔。": "Welcome! Taking care of yourself starts with eating well.", "歡迎回到 REAL CITY。": "Welcome back to REAL CITY.", "歡迎在此享受片刻休息。": "Please enjoy a short rest here.", "正在第一人稱場景：": "In first-person scene: ", "正在連線到自由城…": "Connecting...", "此區域尚未載入": "AREA NOT LOADED", "此卡為您的人生紀錄。請妥善保管，勿折損、勿遺失、勿銷毀。": "This card is the record of your life. Keep it safe. Do not bend, lose or destroy it.", "此時段已有安排。": "This time slot is already taken.", "此項目無法修改。": "This item cannot be changed.", "每個人的打卡卡都插在這裡。": "Everyone's time card is kept here.", "每個人都應該擁有自己的夢想，只要符合我們規劃的學習方向。": "Everyone should have their own dream, as long as it fits the learning plan we designed.", "求自由，聽指令。": "Seek freedom, follow orders.", "沒事。": "Nothing.", "沒事，謝謝。": "Nothing, thanks.", "沒有人再需要扮演任何角色。": "No one needs to play a role anymore.", "沒有愚蠢的問題，只有標準的答案。": "There are no stupid questions, only standard answers.", "沒關係，還有。": "It's fine, I have more.", "沙發": "Sofa", "油頭": "Slicked back", "泡麵": "Instant noodles", "洞的另一邊": "The other side of the hole", "海帶": "Kelp", "海水不在路線上，請勿下水": "The sea is not on your route. No swimming", "海浪聲": "Ocean waves", "海濱飯店": "Seaside Hotel", "海的另一邊": "The other side of the sea", "清晨鳥鳴": "Morning birds", "滷味": "Braised snacks", "滿足獨特的你": "for the unique you", "漢堡": "Burger", "漢堡 ×1": "Burger ×1", "為什麼我停不下來？": "Why can't I stop walking?", "無法辨識此行程的完成標準，是否需要協助？": "Unable to identify a completion standard for this activity. Need assistance?", "照顧自己，": "Taking care of yourself", "熱咖啡": "Hot coffee", "牛奶": "Milk", "牛肉麵": "Beef noodles", "狀態：工作中": "Status: on duty", "獨立思靠的重要性": "The importance of independant thinking", "王家": "Wang Home", "玩家": "Player", "珍珠奶茶": "Bubble tea", "現在不是處理報表的時間。": "It's not time to work on reports.", "環境（鳥叫、號誌）": "Ambience (birds, crossings)", "甘蔗做的。": "Made from sugar cane.", "生日快樂": "Happy birthday", "生產數值": "Output", "用完器材請歸位・今天也要流汗": "Return equipment after use · Sweat today too", "用左下角的搖桿走路，也可以點一下地面": "Use the joystick at bottom left, or tap the ground", "男": "Male", "男裝": "Men's", "留下來": "Stay", "畢業紀念冊": "Yearbook", "疑問": "Confused", "發射": "Fire", "白襯衫": "White shirt", "白鴿停下來，對著地面一直啄。": "The white pigeon stops and keeps pecking at the ground.", "百種選擇": "100 choices", "百種選擇，滿足每一個獨特的你。": "100 choices for every unique you.", "目錄": "Contents", "看看外面": "Look outside", "真正自由的人，不應該再回去。": "Those who are truly free should never go back.", "睡覺": "Sleep", "短髮": "Short hair", "砂糖": "Sugar", "碎紙機。上面貼著便利貼：": "A shredder. A sticky note on it says:", "碎紙機發出很長的一聲。辦公室突然安靜了，所有人都轉過頭來看你。": "The shredder makes a long grinding sound. The office suddenly goes quiet, and everyone turns to look at you.", "空屋": "Empty House", "空白的牌子": "Blank badge", "窗邊座位": "Window seats", "第": "#", "第 1 章：準時": "Chapter 1: Be on time", "第 1 週（每週相同）": "Week 1 (same every week)", "第 1,024 天": "Day 1,024", "第 1,025 天": "Day 1,025", "第 2 章：準時": "Chapter 2: Be on time", "第 3 章：準時": "Chapter 3: Be on time", "第 4 章：如何在準時的同時保持熱情": "Chapter 4: How to stay passionate while being on time", "第一章　認識正確的人生方向": "Chapter 1  The Right Direction in Life", "第一章：認識正確的人生方向": "Chapter 1: The Right Direction in Life", "第一頁：": "Page one:", "第三章　如何培養獨立思考": "Chapter 3  How to Think Independently", "第三章：如何培養獨立思考": "Chapter 3: How to Think Independently", "第二章　如何做出正確的選擇": "Chapter 2  How to Make the Right Choices", "第二章：如何做出正確的選擇": "Chapter 2: How to Make the Right Choices", "第五章　標準答案與人生成功指南": "Chapter 5  Standard Answers & Success in Life", "第五章：標準答案與人生成功指南": "Chapter 5: Standard Answers & Success in Life", "第四章　如何成為獨特的自己": "Chapter 4  How to Be Your Unique Self", "第四章：如何成為獨特的自己": "Chapter 4: How to Be Your Unique Self", "筆": "Pen", "等一下": "Wait", "米血": "Rice blood cake", "系必修課程": "Required class", "系統已為您分配身分：": "The system has assigned your identity: ", "系統行程無法覆蓋。": "System schedules cannot be overwritten.", "紅帽T": "Red hoodie", "紅茶": "Black tea", "紐約": "New York", "素食便當": "Veggie bento", "經典鈴聲": "Classic ring", "綠帽T": "Green hoodie", "綠茶": "Green tea", "線上": "Online", "總音量": "Master volume", "繼續走吧。": "Keep walking.", "美食街": "Food Court", "美食街・便利商店": "Food Court · Convenience store", "美食街・攤販": "Food Court · Stall", "美食街・早餐攤": "Food Court · Breakfast stall", "考試": "Exams", "職稱：餐飲工作者": "Title: Food service worker", "腳下的海水，好像有點不太對勁。": "The water under your feet feels a little wrong.", "臥推": "Bench press", "自由出入": "Free to leave", "自由城已經滿了（": "REAL CITY is full (", "自由娛樂時間：REAL CITY": "Free time: REAL CITY", "自由是很重要的，所以請各位不要擅自離開座位。": "Freedom is very important, so please don't leave your seats.", "自由模式：": "Free mode: ", "與昨日相同": "Same as yesterday", "茶葉": "Tea leaves", "草莓 50": "Strawberry 50", "薯餅": "Hash brown", "藍襯衫": "Blue shirt", "蘿蔔糕": "Turnip cake", "蛋是南投的養雞場送來的，麵粉是小麥磨的，茶葉是阿里山的。每天一早就有人送貨，不是憑空變出來的喔。": "The eggs come from a farm in Nantou, the flour is milled wheat, the tea is from Alishan. Someone delivers every morning. It doesn't appear out of nowhere.", "蛋餅": "Egg pancake", "蛋餅加紅茶": "Egg pancake + black tea", "蜜蘋香橙伯爵": "Honey Apple Orange Earl Grey", "行李推車": "Luggage cart", "衣服髒了。": "My clothes got dirty.", "表情": "Emote", "複製上一列": "Copy previous row", "要去哪裡？": "Where to?", "要睡了嗎？": "Go to sleep?", "角色（腳步、被撞、受傷）": "You (steps, hits, wounds)", "訂單 #": "Order #", "訪客": "Visitor", "訪客無法打卡。": "Visitors can't clock in.", "試衣間": "Fitting room", "說話": "Say", "請先到左邊的打卡機打卡。": "Please clock in at the time clock on the left first.", "請先取餐。": "Please take your order first.", "請先打卡。": "Please clock in first.", "請先確認今日行程。": "Please check today's schedule first.", "請前往：": "Go to: ", "請勿自行修改本書內容。": "Do not modify this book.", "請參考教師解答。": "Please refer to the teacher's answers.", "請問上一季的目標是？": "What was last quarter's goal?", "請將本頁重點背誦。": "Memorise the key points on this page.", "請把手機轉成橫向": "Please turn your phone sideways", "謝謝光臨！": "Thank you!", "讓一下～": "Move it~", "豆干": "Dried tofu", "豆漿": "Soy milk", "豬肉": "Pork", "豬肉滿福堡": "Sausage muffin", "購買午餐": "Buy lunch", "購買早餐": "Buy breakfast", "賽車機台": "Racing game", "走出去": "Walk out", "走出去之後，就回不來了。": "Once you walk out, you can't come back.", "走出去之後，就回不來了。離開的人會從外面看著這個世界。": "Once you walk out, you can't come back. Those who leave watch this world from outside.", "走路看前面啦": "Watch where you're going", "走進後面的走廊": "Walk into the back corridor", "走進樓梯間": "Walk into the stairwell", "起床": "Wake up", "起床時間由系統設定。": "Wake-up time is set by the system.", "起床時間：": "Wake-up time: ", "超市": "Supermarket", "跑步機": "Treadmills", "距離上班時間剩餘 15 分鐘。為避免遲到，系統已自動取消您的午餐安排。": "15 minutes until work. To avoid being late, the system has automatically cancelled your lunch.", "距離下班還有": "Until the end of your shift:", "跟上一季一樣": "Same as last quarter", "跟上一季一樣。": "Same as last quarter.", "跟上上季一樣。": "Same as the quarter before.", "跟我來！": "Follow me!", "身分分配機率：上班族": "Identity odds: office worker", "車子（喇叭、煞車）": "Traffic (horns, brakes)", "輕快鋼琴": "Light piano", "辛苦了！明天也是非常重要的一天！": "Good work! Tomorrow is also a very important day!", "返回": "Back", "返回宿舍": "Return to the dorm", "退休": "Retire", "這不是你的住處。": "This isn't where you live.", "這不是你的座位。": "This isn't your desk.", "這些食材是哪裡來的？": "Where do these ingredients come from?", "這個世界裡已經沒有其他玩家了": "There are no other players left in this world", "這扇窗戶是一張海報。": "This window is a poster.", "這裡怪怪的…": "Something feels off...", "這隻白鴿好像知道你在跟著牠。": "This white pigeon seems to know you're following it.", "連線中…": "Connecting...", "連續": "", "連續 1,024 天未休息": "1,024 days in a row without a break", "連續 365 天完成相同行程": "Complete the same schedule 365 days in a row", "進入": "Enter", "進入 REAL CITY": "Enter REAL CITY", "進行中": "in progress", "選一個你認得出來的自己，然後走進人群。": "Pick a you that you'd recognise, then walk into the crowd.", "還不要": "Not yet", "還可以啦，四點就起來備料，腰有點痠。我女兒說要帶我去日本玩，我還在想要不要去。": "Not bad. I get up at four to prep, so my back aches a bit. My daughter wants to take me to Japan. I'm still thinking about it.", "還是咖啡": "Still coffee", "重新開始遊戲（清除我的進度）": "Restart the game (erase my progress)", "金庫": "VAULT", "鈴": "RING", "鈴聲：": "Ringtone: ", "鈴鈴鈴——": "RIIIING——", "鏡子": "Mirror", "鐵板麵": "Iron plate noodles", "長直髮": "Long hair", "門的另一邊很亮。": "It's bright on the other side of the door.", "開": "On", "開始美好的一天": "Start a wonderful day", "開始遊戲": "Start game", "開心": "Happy", "關": "Off", "關閉": "Close", "關（照實際人數）": "Off (use real count)", "阿姨今天好嗎？": "How are you today?", "阿里山的茶園，茶農一片一片採的。": "From Alishan tea gardens, picked leaf by leaf by tea farmers.", "陳家": "Chen Home", "陽春麵": "Plain noodles", "隔壁麵包店早上五點烤好的。": "Baked at 5 a.m. by the bakery next door.", "雜貨": "Groceries", "雞腿便當": "Chicken leg bento", "雞蛋": "Eggs", "離開": "Exit", "離開公司": "Leave the office", "離開螢幕": "Leave the screens", "離開餐廳": "Leave the restaurant", "雲林的田。做薯餅要先削皮、刨絲、煎熟。": "Fields in Yunlin. Hash browns must be peeled, grated and fried.", "零食": "Snacks", "電梯維修中": "LIFT OUT OF ORDER", "電玩城": "Arcade", "電視": "TV", "需要協助": "Need help", "音效設定": "Settings", "頒發單位：REAL 企業　｜　下一張獎狀已經印好了。": "Awarded by REAL Corp  |  The next certificate is already printed.", "頭條": "Headlines", "飲料": "Drinks", "餐桌": "Dining table", "餐飲店": "Food service", "餛飩麵": "Wonton noodles", "香草 45": "Vanilla 45", "馬上好喔～": "Coming right up~", "馬上好～": "Coming right up~", "馬尾": "Ponytail", "馬鈴薯": "Potatoes", "驚訝": "Surprised", "體育": "Sports", "高麗菜": "Cabbage", "髮型": "Hair", "鬧鐘": "Alarm clock", "鮑伯頭": "Bob", "鴿子": "Pigeons", "鴿子也要吃飯。": "Pigeons need to eat too.", "麵攤": "Noodles", "麵粉": "Flour", "黃洋裝": "Yellow dress", "黑西裝": "Black suit", "點餐單": "Order slip", "點餐單　No.0830": "Order slip  No.0830", "點餐櫃台": "Order counter", "點鬧鐘關掉它": "Tap the alarm to turn it off", "（": " (", "（30 分鐘・目標 4,000 步）": " (30 min · target 4,000 steps)", "（一起點頭）": "(nod together)", "（全家福照片）": "(family photo)", "（打字中）……嗯？有事嗎？我在做跟昨天一樣的報表。": "(typing) ...Hm? Need something? I'm doing the same report as yesterday.", "（本頁為考試範圍）": "(This page is on the exam)", "（空白）": "(blank)", "）": ")", "），請稍後再試。": "). Please try again later.", "：": ": ", "｜　手機上的下一項：": "|  Next on phone: ", "｜　行程已全部完成": "|  Schedule complete", "～～～": "~~~", "🔔 鬧鐘已關閉": "🔔 Alarm off", "林家": "Lin Home", "客廳 ": "Living room", "出生　": "Birth", "上學　": "School", "身分分配機率": "Identity odds", "展示測試": "Demo test", "分配機率：學生": "Odds: Student", "上班族 ": "Office worker ", "住處：": "Home: ", "學校：": "School: ", "公司：": "Office: ", "天準時": " days on time", "全勤獎 ": "Perfect Attendance ", "早安！": "Good morning!", "MY LIFE — 上班族": "MY LIFE — Office worker", "MY LIFE — 大學生": "MY LIFE — University student", "距離下班還有 ": "Until the end of your shift: ", "第 ": "#", "已為您將": "Your", "調整為：": "adjusted to:", "請前往": "Go to", "廚房 ": "Kitchen", "出餐": "Serve", "道具欄": "Inventory", "阿姨": "owner", "大學": "University", "企業": "Corp", "公寓": "Apartments", "餐飲": "Food Service", "美食": "Food", "想做什麼？": "What do you want to do?", "想吃什麼？": "What would you like to eat?", "分配機率：": "Odds: ", "志願：成為對社會有用的人": "Ambition: be useful to society", "王同學": "Wang", "林同學": "Lin", "陳同學": "Chen", "張同學": "Chang", "我們重視您的每一個聲音": "We value every one of your voices", "▼ 走進洞裡": "▼ Step into the hole", "這隻白鴿好像知道你在跟著牠。繼續跟緊。": "This white pigeon seems to know you're following it. Keep up.", "白鴿好像要停下來了。": "The white pigeon is about to stop.", "白鴿停下來，對著地面一直啄……地上出現了一個洞。": "The white pigeon stops and keeps pecking... a hole opens in the ground."};
+const ENK=Object.keys(EN).filter(k=>k.length>=2&&EN[k]!=='').sort((a,b)=>b.length-a.length);
+const CJK=/[㐀-鿿　-〿！-～]/,TRC=new Map(),FIT=new Map();
+const TRR=[[/第 ?([\d,]+) ?天/g,'Day $1'],[/線上 (\d+) \/ (\d+)/g,'Online $1 / $2'],[/玩家 (\d+) \/ (\d+)/g,'Player $1 / $2'],[/玩家 (\d+)/g,'Player $1'],[/城裡現在有 (\d+) 位玩家/g,'$1 players in town'],
+ [/自由城已經滿了（(\d+)\/(\d+)），請稍後再試。/g,'REAL CITY is full ($1/$2). Please try again later.'],[/距離下班還有 (\d+) 張訂單。/g,'$1 more orders until your shift ends.'],[/F・剩 (\d+)/g,'F · $1 left'],
+ [/(\d+) \/ 13 人（全場同步）/g,'$1 / 13 (synced for everyone)'],[/連續 ([\d,]+) 天準時打卡/g,'$1 days in a row on time'],[/([\d,]+)天/g,'$1 days'],[/上班族 (\d+)%/g,'Office worker $1%'],[/學生 (\d+)%/g,'Student $1%'],
+ [/你：第 ([\d,]+) 名/g,'You: #$1'],[/（([日一二三四五六])）/g,(m,d)=>' ('+{'日':'Sun','一':'Mon','二':'Tue','三':'Wed','四':'Thu','五':'Fri','六':'Sat'}[d]+')'],[/(^|\s)你(\s)/g,'$1You$2'],[/已為您將「(.*?)」調整為：/g,'"$1" has been adjusted to:']];
+function tr(s){if(LANG!=='en'||s==null)return s;s=String(s);if(!CJK.test(s))return s;let r=TRC.get(s);if(r!=null)return r;r=EN[s];
+  if(r==null){r=s;for(const[a,b]of TRR)r=r.replace(a,b);
+    if(CJK.test(r)){const e=EN[r];if(e!=null)r=e;else for(const k of ENK)if(r.indexOf(k)>=0)r=r.split(k).join(EN[k])}
+    r=r.replace(/：/g,': ').replace(/，/g,', ').replace(/。/g,'. ').replace(/、/g,', ').replace(/（/g,' (').replace(/）/g,')').replace(/　/g,'  ').replace(/[「」]/g,'"').replace(/！/g,'! ').replace(/？/g,'? ').replace(/～/g,'~').replace(/・/g,' · ').replace(/｜/g,'|').replace(/…/g,'...').replace(/ {3,}/g,'  ').replace(/ +([.,!?)])/g,'$1').trim()}
+  if(TRC.size>4000)TRC.clear();TRC.set(s,r);return r}
+// 英文比中文長時，自動縮小字體，維持原本的版面
+function fitSz(c,zh,en,sz,f){const k=zh+'|'+sz;let v=FIT.get(k);if(v==null){c.font=f(sz);const w0=c.measureText(zh).width,w1=c.measureText(en).width;v=w1>w0*1.2?Math.max(sz*.5,sz*w0*1.2/w1):sz;if(FIT.size>3000)FIT.clear();FIT.set(k,v)}return v}
 if(location.hash==='#reset'){try{localStorage.removeItem('realcity-v1');localStorage.removeItem('fc-look')}catch(e){}}
 function mkRng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const rnd=mkRng(20261213);
@@ -184,15 +200,16 @@ function drawBld(g,b){
   if(t==='arcade'){g.strokeStyle='#ff4fd8';g.lineWidth=3;g.strokeRect(x+4,y+rh+4,w-8,h-rh-8);g.strokeStyle='#22d3ee';g.strokeRect(x+9,y+rh+9,w-18,h-rh-18);g.fillStyle='#ffd43b';for(let i=0;i<7;i++)g.fillRect(x+12+i*(w-24)/6,y+4,4,4)}
   if(t==='hotel'){R(dx-18,y+h-44,58,10,'#8b1e1e');R(dx-18,y+h-34,58,3,'#5c1414');R(dx-16,y+h-34,3,34,'#8a8a8a');R(dx+35,y+h-34,3,34,'#8a8a8a');for(let k=0;k<3;k++){const fx=x+w*(.25+k*.25);R(fx,y-26,2,28,'#555');R(fx+2,y-26,14,9,['#e03131','#1971c2','#2f9e44'][k])}}
   if(b.n){
-    g.font='700 13px "Noto Sans TC",sans-serif';const tw=g.measureText(b.n).width+16,sx=x+w/2-tw/2,sy=y+rh-26;
+    g.font='700 13px "Noto Sans TC",sans-serif';const bn=tr(b.n),tw=g.measureText(bn).width+16,sx=x+w/2-tw/2,sy=y+rh-26;
     const bg=t==='arcade'?'#2e1f66':t==='bank'?'#1d2433':'#fffdf7',fg=t==='arcade'?'#ff4fd8':t==='bank'?'#d4af37':'#1d2433';
     g.fillStyle=bg;g.fillRect(sx,sy,tw,21);g.strokeStyle=t==='arcade'?'#22d3ee':'#1d2433';g.lineWidth=2;g.strokeRect(sx,sy,tw,21);
-    g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(b.n,x+w/2,sy+11);
+    g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(bn,x+w/2,sy+11);
   }
 }
 
 renderMap();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderMap);
+window.__reRender=()=>{try{renderMap();renderInner()}catch(e){}};
 
 /* ---------- NPC：固定種子 + 共同時鐘，所有人看到同樣的居民 ---------- */
 const PATHS=[];
@@ -200,7 +217,7 @@ for(const y of[10,13,30,33])PATHS.push({p:[[1.5,y+.5],[62.5,y+.5]]});
 for(const x of[20,23,44,47])PATHS.push({p:[[x+.5,1.5],[x+.5,40.5]]});
 PATHS.push({p:[[23.5,13.5],[44.5,13.5],[44.5,30.5],[23.5,30.5],[23.5,13.5]],loop:1});
 {const oc=[];for(let k=0;k<=8;k++){const a=k*Math.PI/4;oc.push([FX+4*Math.cos(a),FY+4*Math.sin(a)])}PATHS.push({p:oc,loop:1})}
-for(const p of[[[1.5,8.5],[18.5,8.5]],[[24.5,8.5],[43.5,8.5]],[[48.5,8.5],[62.5,8.5]],[[1.5,22.5],[18.5,22.5]],[[48.5,21.5],[62.5,21.5]],[[25.5,38],[42.5,38]],[[1.5,40.5],[18.5,40.5]],[[48.5,41.4],[62.5,41.4]]])PATHS.push({p});
+for(const p of[[[1.5,9.3],[18.5,9.3]],[[24.5,9.3],[43.5,9.3]],[[48.5,9.3],[62.5,9.3]],[[1.5,23.1],[18.5,23.1]],[[48.5,21.5],[62.5,21.5]],[[25.5,38],[42.5,38]],[[1.5,41.1],[18.5,41.1]],[[48.5,41.5],[62.5,41.5]]])PATHS.push({p});
 for(const P of PATHS){P.p=P.p.map(([a,b])=>[a*T,b*T]);P.seg=[];let L=0;for(let i=1;i<P.p.length;i++){const[a,b]=P.p[i-1],[c,d]=P.p[i],l=Math.hypot(c-a,d-b);P.seg.push({a,b,dx:(c-a)/l,dy:(d-b)/l,l,s:L});L+=l}P.L=L}
 const NPC=[];
 for(let i=0;i<48;i++){
@@ -256,13 +273,13 @@ let OTH_Q;
  ROOMS.push(OTH_Q);}
 NPC.forEach((n,i)=>n.i=i);
 function innerDetail(Q,g,ox,oy,W,H2,F,P,C,TX){
-  const L=(s,a,b)=>{g.font='700 9px "Noto Sans TC",sans-serif';const w=g.measureText(s).width+8;g.fillStyle='rgba(29,36,51,.82)';g.fillRect(Math.round(ox+a-w/2),Math.round(oy+b-6),w,12);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,ox+a,oy+b+.5)},
+  const L=(s,a,b)=>{s=tr(s);g.font='700 9px "Noto Sans TC",sans-serif';const w=g.measureText(s).width+8;g.fillStyle='rgba(29,36,51,.82)';g.fillRect(Math.round(ox+a-w/2),Math.round(oy+b-6),w,12);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,ox+a,oy+b+.5)},
         clock=(a,b)=>{C(a,b,9,'#1d2433');C(a,b,7,'#fff');P(a-1,b-6,2,6,'#1d2433');P(a,b-1,5,2,'#1d2433')},
         frame=(a,b,w,h,c)=>{P(a,b,w,h,'#6b4a2b');P(a+2,b+2,w-4,h-4,c||'#a5d8ff')},
         rug=(a,b,w,h,c1,c2)=>{P(a,b,w,h,c1);P(a+4,b+4,w-8,h-8,c2);P(a+8,b+8,w-16,h-16,c1)},
         txt=(s,a,b,c,sz)=>TX(s,a,b,c,sz),T2=2*T;
   // 房間上方的招牌
-  const nm=Q.b.n||'';if(nm){g.font='700 12px "Noto Sans TC",sans-serif';const w=g.measureText(nm).width+20;g.fillStyle='#fffdf7';g.fillRect(Math.round(ox+W/2-w/2),oy-26,w,20);g.strokeStyle='#1d2433';g.lineWidth=2;g.strokeRect(Math.round(ox+W/2-w/2)+.5,oy-25.5,w-1,19);g.fillStyle='#1d2433';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,ox+W/2,oy-15.5)}
+  const nm=tr(Q.b.n||'');if(nm){g.font='700 12px "Noto Sans TC",sans-serif';const w=g.measureText(nm).width+20;g.fillStyle='#fffdf7';g.fillRect(Math.round(ox+W/2-w/2),oy-26,w,20);g.strokeStyle='#1d2433';g.lineWidth=2;g.strokeRect(Math.round(ox+W/2-w/2)+.5,oy-25.5,w-1,19);g.fillStyle='#1d2433';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,ox+W/2,oy-15.5)}
   switch(Q.type){
     case'cafe':clock(7.3*T,20);P(10.7*T,2.4*T,20,26,'#2b2b2b');txt('今日',10.7*T+10,2.4*T+8,'#fff',7);txt('拿鐵',10.7*T+10,2.4*T+18,'#ffd43b',7);
       for(let k=0;k<4;k++){C(1.6*T+k*14,3*T+3,4,['#f4d58d','#d9895a','#fff','#c0392b'][k])}P(5.6*T,3*T-10,4,10,'#868e96');
@@ -301,7 +318,7 @@ function renderInner(){
     const S=Q.S,ox=Q.x0*T,oy=(Q.y0-IY0)*T,W=Q.w*T,H2=Q.h*T;
     const F=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(ox+a*T,oy+b*T,c*T,d*T)},P=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(ox+a,oy+b,c,d)},
           C=(a,b,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(ox+a,oy+b,r,0,7);g.fill()},
-          TX=(s,a,b,col,sz)=>{g.font=`700 ${sz||11}px "Noto Sans TC",sans-serif`;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(s,ox+a,oy+b)};
+          TX=(s,a,b,col,sz)=>{const f=w=>`700 ${w}px "Noto Sans TC",sans-serif`;sz=sz||11;let t=s;if(LANG==='en'){t=tr(s);if(t!==s)sz=fitSz(g,String(s),t,sz,f)}g.font=f(sz);g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(t,ox+a,oy+b)};
     P(-10,-10,W+20,H2+20,'#0b0d12');
     for(let y=2;y<Q.h;y++)for(let x=0;x<Q.w;x++)F(x,y,1,1,S.floor[(x+y)%2]);
     F(0,0,Q.w,2,Q.type==='house'?Q.b.wall:S.wall);P(0,0,W,4,'rgba(255,255,255,.18)');P(0,2*T-6,W,6,'rgba(0,0,0,.28)');
@@ -373,7 +390,7 @@ function seaFx(x0,y0,w,h){if(seaT<=0)return;const k=Math.min(1,seaT/5);
   for(let i=0;i<140*k;i++){const s=2+Math.random()*5;ctx.fillStyle=Math.random()<.5?`rgba(255,255,255,${.55*k})`:`rgba(47,111,228,${.65*k})`;ctx.fillRect(x0+Math.random()*w,y0+Math.random()*h,s,s)}
   if(k>.4)for(let i=0;i<5;i++){ctx.fillStyle=`rgba(116,192,252,${.35*k})`;ctx.fillRect(x0,y0+Math.random()*h,w,2+Math.random()*7)}}
 function wade(x,y){if(y<=SEA_Y+2)return;const d=Math.min(1,(y-SEA_Y)/40),h=8+d*14,w=Math.sin(performance.now()/200+x)*2;ctx.fillStyle='rgba(58,163,217,.9)';ctx.fillRect(Math.round(x-11),Math.round(y-h),22,h+3);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(Math.round(x-12+w),Math.round(y-h),24,1.5)}
-function seaSign(E,inV){const x=34*T,y=41.55*T;if(inV(x,y))E.push({y,draw:()=>{ctx.fillStyle='#8a6a4a';ctx.fillRect(x-1,y-26,3,26);ctx.font='700 10px "Noto Sans TC",sans-serif';const tw=Math.ceil(ctx.measureText('海水不在路線上，請勿下水').width)+16;ctx.fillStyle='#fffdf7';ctx.fillRect(x-tw/2,y-44,tw,20);ctx.strokeStyle='#e03131';ctx.lineWidth=2;ctx.strokeRect(x-tw/2+1,y-43,tw-2,18);ctx.fillStyle='#e03131';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('海水不在路線上，請勿下水',x,y-33.5)}})}
+function seaSign(E,inV){const x=34*T,y=41.55*T;if(inV(x,y))E.push({y,draw:()=>{ctx.fillStyle='#8a6a4a';ctx.fillRect(x-1,y-26,3,26);ctx.font='700 10px "Noto Sans TC",sans-serif';const sgT=tr('海水不在路線上，請勿下水'),tw=Math.ceil(ctx.measureText(sgT).width)+16;ctx.fillStyle='#fffdf7';ctx.fillRect(x-tw/2,y-44,tw,20);ctx.strokeStyle='#e03131';ctx.lineWidth=2;ctx.strokeRect(x-tw/2+1,y-43,tw-2,18);ctx.fillStyle='#e03131';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sgT,x,y-33.5)}})}
 // ---------- 破解：跟著不照路線走的白鴿 ----------
 const GP={H:[33.5*T,26*T],W:[[33.5,26],[39,26],[39,17],[28,17],[28,26],[33.5,26]].map(([a,b])=>[a*T,b*T]),sp:38,peck:6};
 let gpL=0;for(let i=1;i<GP.W.length;i++)gpL+=Math.hypot(GP.W[i][0]-GP.W[i-1][0],GP.W[i][1]-GP.W[i-1][1]);
@@ -381,20 +398,24 @@ const GP_WT=gpL/GP.sp,GP_CYC=GP_WT+GP.peck;
 function gpAt(t){const c=Math.floor(t/GP_CYC),u=t-c*GP_CYC;if(u>=GP_WT)return{x:GP.H[0],y:GP.H[1],z:0,face:1,peck:Math.floor(u*4)%2,fly:0,ph:'peck',c,u:u-GP_WT};
   let d=u*GP.sp;for(let i=1;i<GP.W.length;i++){const[a,b]=GP.W[i-1],[c2,e]=GP.W[i],l=Math.hypot(c2-a,e-b);if(d<=l){const k=d/l;return{x:a+(c2-a)*k,y:b+(e-b)*k,z:Math.abs(Math.sin(u*14))*1.5,face:c2>a?1:c2<a?-1:1,peck:0,fly:0,ph:'walk',c,u}}d-=l}
   return{x:GP.H[0],y:GP.H[1],z:0,face:1,peck:0,fly:0,ph:'walk',c,u}}
-let gpF={c:-1,ok:0,tot:0},gpHole=0,gpMsg=-1;
+// 跟隨規則：任何時候開始都可以；累積跟緊 20 秒（中途離開超過 3 秒才會歸零），白鴿下一次停下來就會啄出洞
+const GP_NEED=20;let gpF={acc:0,lost:0,lt:0,msg:0},gpHole=0;
 function gpTick(t,now,dt){const p=gpAt(t);
   if(gpHole&&now-gpHole>60)gpHole=0;
+  const dd=gpF.lt?Math.min(.5,now-gpF.lt):0;gpF.lt=now;
   if(!inWorld||me.esc||me.room>=0||sceneOpen)return;
-  if(p.ph==='walk'){if(gpF.c!==p.c)gpF={c:p.c,ok:0,tot:0,lt:now};const dd=Math.min(.5,now-(gpF.lt||now));gpF.lt=now;gpF.tot+=dd;if(Math.hypot(me.x-p.x,me.y-p.y)<110)gpF.ok+=dd;
-    if(gpF.ok>GP_WT*.4&&gpF.ok/gpF.tot>.85&&gpMsg!==p.c){gpMsg=p.c;RCX.toast('……','這隻白鴿好像知道你在跟著牠。')}}
-  else if(gpF.c===p.c&&gpF.ok>GP_WT*.85&&!gpHole&&Math.hypot(me.x-p.x,me.y-p.y)<130){gpHole=now;SFX.peck(1);RCX.toast('啄、啄、啄','白鴿停下來，對著地面一直啄。')}
-  if(gpHole&&now-gpHole>2.5&&Math.hypot(me.x-GP.H[0],me.y-(GP.H[1]+14))<18){gpHole=0;gpF.ok=0;RC.broken.pigeon=true;RCX.save();SFX.warp();toOther();RCX.toast('洞的另一邊','你跟著白鴿，走進了牠啄出來的洞。')}
+  const d=Math.hypot(me.x-p.x,me.y-p.y);
+  if(!gpHole){if(d<150){gpF.acc=Math.min(GP_NEED+5,gpF.acc+dd);gpF.lost=0}else{gpF.lost+=dd;if(gpF.lost>3){gpF.acc=0;gpF.msg=0}}
+    if(gpF.acc>6&&!gpF.msg){gpF.msg=1;RCX.toast('……','這隻白鴿好像知道你在跟著牠。繼續跟緊。')}
+    if(gpF.acc>=GP_NEED&&gpF.msg<2){gpF.msg=2;RCX.toast('……','白鴿好像要停下來了。')}
+    if(p.ph==='peck'&&gpF.acc>=GP_NEED&&d<170){gpHole=now;gpF.acc=0;SFX.peck(1);setTimeout(()=>SFX.peck(1),250);RCX.toast('啄、啄、啄','白鴿停下來，對著地面一直啄……地上出現了一個洞。')}}
+  if(gpHole&&now-gpHole>2&&Math.hypot(me.x-GP.H[0],me.y-(GP.H[1]+14))<28){gpHole=0;gpF.acc=0;gpF.msg=0;RC.broken.pigeon=true;RCX.save();SFX.warp();toOther();RCX.toast('洞的另一邊','你跟著白鴿，走進了牠啄出來的洞。')}
 }
 function gpEnts(E,t,inV,nowS){const p=gpAt(t);
-  if(inV(p.x,p.y))E.push({y:p.y,draw:()=>{drawPig(p,'#eef0f6',nowS,false);if(Math.floor(t*1.3)%4===0){ctx.fillStyle='rgba(116,192,252,.85)';ctx.fillRect(Math.round(p.x-4+(t*37)%8),Math.round(p.y-15),2,2)}}});
+  if(inV(p.x,p.y))E.push({y:p.y,draw:()=>{drawPig(p,'#eef0f6',nowS,false);if(gpF.acc>0&&!gpHole){const k=Math.min(1,gpF.acc/GP_NEED);for(let i=0;i<10;i++){ctx.fillStyle=i<k*10?'#74c0fc':'rgba(255,255,255,.35)';ctx.fillRect(Math.round(p.x-15+i*3),Math.round(p.y-24-p.z),2,2)}}if(Math.floor(t*1.3)%4===0){ctx.fillStyle='rgba(116,192,252,.85)';ctx.fillRect(Math.round(p.x-4+(t*37)%8),Math.round(p.y-15),2,2)}}});
   const hx=GP.H[0],hy=GP.H[1]+14,op=gpHole?Math.min(1,(nowS-gpHole)/2.5):0,cr=p.ph==='peck'?Math.min(1,p.u/GP.peck):0;
   if((op||cr)&&inV(hx,hy))E.push({y:hy-24,draw:()=>{
-    if(op){ctx.fillStyle='#05070b';ctx.beginPath();ctx.ellipse(hx,hy,16*op,7*op,0,0,7);ctx.fill();ctx.strokeStyle=`rgba(116,192,252,${.7*op})`;ctx.lineWidth=1.5;ctx.stroke();for(let i=0;i<8*op;i++){ctx.fillStyle='rgba(116,192,252,.8)';ctx.fillRect(hx-12+Math.random()*24,hy-4+Math.random()*7,2,1)}}
+    if(op){if(op>=1){ctx.font='700 11px "Noto Sans TC",sans-serif';const lb=tr('▼ 走進洞裡'),w=ctx.measureText(lb).width+14;ctx.fillStyle='rgba(29,36,51,.88)';ctx.fillRect(Math.round(hx-w/2),Math.round(hy+10),w,18);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lb,hx,hy+19)}ctx.fillStyle='#05070b';ctx.beginPath();ctx.ellipse(hx,hy,16*op,7*op,0,0,7);ctx.fill();ctx.strokeStyle=`rgba(116,192,252,${.7*op})`;ctx.lineWidth=1.5;ctx.stroke();for(let i=0;i<8*op;i++){ctx.fillStyle='rgba(116,192,252,.8)';ctx.fillRect(hx-12+Math.random()*24,hy-4+Math.random()*7,2,1)}}
     else{ctx.strokeStyle='rgba(60,50,40,.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx-7*cr,hy+2*cr);ctx.moveTo(hx,hy);ctx.lineTo(hx+6*cr,hy-2*cr);ctx.moveTo(hx,hy);ctx.lineTo(hx+2*cr,hy+4*cr);ctx.stroke()}}});
 }
 let othCd=0;
@@ -411,7 +432,7 @@ function doorCheck(vx,vy){
   return false;
 }
 function drawDoorTags(){
-  if(!inWorld||me.esc)return;const tag=(x,y,s)=>{ctx.font='700 11px "Noto Sans TC",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(29,36,51,.88)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,18);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,Math.round(x),Math.round(y))};
+  if(!inWorld||me.esc)return;const tag=(x,y,s)=>{s=tr(s);ctx.font='700 11px "Noto Sans TC",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(29,36,51,.88)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,18);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,Math.round(x),Math.round(y))};
   if(me.room>=0){const Q=ROOMS[me.room];if(Q.oth)return;if(Math.abs(me.x-Q.doorX)<60&&me.y>Q.exitY-70)tag(Q.doorX,Q.exitY+22,'▼ '+IN.exit);if(Q.type==='court')for(const st of STALLS){const sx=(Q.x0+st.x)*T;if(Math.abs(me.x-sx)<40&&me.y<(Q.y0+5)*T)tag(sx,(Q.y0+3)*T+20,'▲ '+st.n)}return}
   for(const Q of ROOMS){const d=doorOf(Q.b);if(Math.hypot(me.x-d.x,me.y-d.y)<64)tag(d.x,d.y-40,'▲ '+IN.enter)}
 }
@@ -551,7 +572,7 @@ addEventListener('resize',rs);rs();
 
 let look=[0,0,0];
 try{const s=JSON.parse(localStorage.getItem('fc-look')||'null');if(Array.isArray(s)&&s.length==3&&s[0]>=0&&s[0]<=1&&s[1]>=0&&s[1]<=2&&s[2]>=0&&s[2]<=2)look=s.map(v=>v|0)}catch(e){}
-const me={lk:[...look],x:0,y:0,d:0,m:0,walk:0,hurt:0,hurtT:0,fe:0,feT:0,anger:0,angerT:0,em:0,es:0,emT:0,ph:-1,ps:0,phT:0,pu:null,shove:null,room:-1};
+const me={pp:(()=>{try{return Math.min(3,Math.max(0,+localStorage.getItem('realcity-poop')||0))}catch(e){return 0}})(),lk:[...look],x:0,y:0,d:0,m:0,walk:0,hurt:0,hurtT:0,fe:0,feT:0,anger:0,angerT:0,em:0,es:0,emT:0,ph:-1,ps:0,phT:0,pu:null,shove:null,room:-1};
 let inWorld=false,creatorOpen=true,target=null,stuck=0,pressing=false;
 const keys=new Set();
 const KM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
@@ -573,7 +594,7 @@ function onPeers(ch){
     if(p.sameTab)myKey=p.peer;if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence;if(!validP(s))continue;
     seen.add(p.peer);let r=R.get(p.peer);
     if(!r){r={x:s.x,y:s.y,walk:0,m:0,z:0,rot:0,id:p.peer,fresh:1};R.set(p.peer,r)}
-    r.tx=s.x;r.ty=s.y;r.d=s.d;r.lk=[s.lk[0],s.lk[1],s.lk[2]];r.tz=s.z||0;r.trot=s.r||0;r.k=s.k?1:0;r.h=s.h|0;r.fe=s.fe|0;r.pa=s.pa?1:0;r.esc=s.esc?1:0;r.sc=typeof s.sc==='string'?s.sc.slice(0,12):'';r.st=Number.isInteger(s.st)?s.st:0;remoteExtra(r,s);
+    r.tx=s.x;r.ty=s.y;r.d=s.d;r.lk=[s.lk[0],s.lk[1],s.lk[2]];r.tz=s.z||0;r.trot=s.r||0;r.k=s.k?1:0;r.h=s.h|0;r.fe=s.fe|0;r.pa=s.pa?1:0;r.pp=Number.isInteger(s.pp)&&s.pp>=0&&s.pp<=3?s.pp:0;r.esc=s.esc?1:0;r.sc=typeof s.sc==='string'?s.sc.slice(0,12):'';r.st=Number.isInteger(s.st)?s.st:0;remoteExtra(r,s);
   }
   for(const k of[...R.keys()])if(!seen.has(k))R.delete(k);
   hud();
@@ -583,11 +604,10 @@ function hud(){
   $('dot').classList.toggle('on',connected);
   const net=window.REAL_CITY_FIREBASE_STATE;
   $('cnt').textContent=net?.error?'連線異常 · 可單人遊玩':room?(connected?`線上 ${n} / ${CAP}`:'連線中…'):'單人模式';
-  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=net?.error?'Firebase: '+net.error:
-    room&&connected?`城裡現在有 ${R.size} 位玩家`:(room?'正在連線到 REAL CITY…':'單人遊玩模式');
+  if(creatorOpen&&!$('msg').dataset.err)$('msg').textContent=net?.error?'Firebase: '+net.error:room&&connected?`城裡現在有 ${R.size} 位玩家`:(room?'正在連線到 REAL CITY…':'單人遊玩模式');
 }
 (async()=>{
-  try{room=window.REAL_CITY_ROOM_BRIDGE?.use?await window.REAL_CITY_ROOM_BRIDGE.use('room'):null}catch(e){console.warn('REAL CITY room connection',e);room=null}
+  try{room=window.REAL_CITY_ROOM_BRIDGE?.use?await window.REAL_CITY_ROOM_BRIDGE.use('room'):null}catch(e){console.warn('REAL CITY Firebase:',e);room=null}
   if(!room){hud();return}
   room.onConnection(c=>{connected=c;hud()},()=>{connected=false;hud()});
   room.onPeers(onPeers,()=>{});
@@ -596,7 +616,7 @@ function hud(){
 let lastKey='',lastSent=0;
 function sendPresence(now){
   if(!room||!inWorld||now-lastSent<200)return;
-  const p={lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt,fe:me.fe|0,pa:pigAtk?1:0,em:me.em|0,es:me.es|0,ph:me.ph,ps:me.ps|0,pu:me.pu,np:me.np,rg:me.rpg|0,ro:RC.role||'',fx:me.fx,gp:me.gp,esc:me.esc?1:0,sc:sceneOpen?RCX.curScene():'',st:RC?RC.stage:0},k=JSON.stringify(p);
+  const p={lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt,fe:me.fe|0,pa:pigAtk?1:0,pp:me.pp|0,em:me.em|0,es:me.es|0,ph:me.ph,ps:me.ps|0,pu:me.pu,np:me.np,rg:me.rpg|0,ro:RC.role||'',tl:testL==null?-1:testL,fx:me.fx,gp:me.gp,esc:me.esc?1:0,sc:sceneOpen?RCX.curScene():'',st:RC?RC.stage:0},k=JSON.stringify(p);
   if(k===lastKey)return;lastKey=k;lastSent=now;room.presence(p).catch(()=>{});
 }
 
@@ -766,7 +786,7 @@ function pigUpdate(t,now){
     me.scareT=now;me.anger=(me.anger||0)+1;me.angerT=now;
     if(me.anger===3){WARN[byMe]=now+3;SFX.angry(.55)}
     if(me.anger>=4){
-      me.anger=0;pigAtk={t0:now,next:now+.35,n:0,fi:byMe};
+      me.anger=0;pigAtk={t0:now,next:now+.35,n:0,fi:byMe};me.pp=Math.min(3,(me.pp|0)+1);me.ppT=now;try{localStorage.setItem('realcity-poop',String(me.pp))}catch(e){}setTimeout(()=>{SFX.land(.5);SFX.peck(.6)},420);
       for(const p of PIG)if(p.fi===byMe){p.atk=1;p.fl=null}
       SFX.angry(1);SFX.flap(1);
     }
@@ -789,6 +809,9 @@ function pigUpdate(t,now){
   for(const r of R.values())if(r.pa&&ready('rp'+Math.round(r.x),.35,now)){spawnFeather(r.x,r.y,32);const v=att(r.x,r.y);if(v>.05)SFX.peck(v*.7)}
 }
 function featherStep(dt){for(let i=FTH.length-1;i>=0;i--){const f=FTH[i];f.life-=dt;if(f.life<=0){FTH.splice(i,1);continue}if(f.z>0){f.vz=Math.max(-22,f.vz-70*dt);f.z=Math.max(0,f.z+f.vz*dt);f.x+=f.vx*dt+Math.sin(f.life*5)*.4;f.vx*=Math.pow(.4,dt);f.rot+=f.vr*dt}}}
+function drawPoop(x,y,n,t0){const now=performance.now()/1000,S=[[-3,-47,7],[3,-45,6],[-7,-41,5]];
+  for(let i=0;i<n;i++){const[a,b,w]=S[i];let yy=y+b;if(i===n-1&&t0&&now-t0<.45)yy-=(1-(now-t0)/.45)*44;
+    const X=Math.round(x+a),Y=Math.round(yy);ctx.fillStyle='#f8f9fa';ctx.fillRect(X,Y,w,4);ctx.fillRect(X+1,Y-2,w-2,2);ctx.fillRect(X+2,Y-3,w-4,1);ctx.fillStyle='#adb5bd';ctx.fillRect(X,Y+3,w,1);ctx.fillRect(X+1,Y,1,1);ctx.fillStyle='#e9ecef';ctx.fillRect(X+w-2,Y+4,2,i===0?4:3)}}
 function drawFeathers(){for(const f of FTH){ctx.save();ctx.globalAlpha=Math.min(1,f.life);ctx.translate(Math.round(f.x),Math.round(f.y-f.z));ctx.rotate(f.rot);ctx.fillStyle=f.c;ctx.fillRect(-3,-1,6,2);ctx.fillStyle='#8a94a3';ctx.fillRect(-3,0,6,1);ctx.restore()}}
 function drawPig(s,col,now,warn){
   ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(s.x,s.y,6*(1-Math.min(.5,s.z/150)),2.2,0,0,7);ctx.fill();
@@ -834,7 +857,7 @@ function beachEnts(E,t,nowS,inV,NS){
   {const cx=B.castle.x*T,cy=B.castle.y*T,arm=Math.floor(t/.4)%2,cyc=Math.floor((((t%50)+50)%50)/50*6);
    // 有人走過沙堡就把它踢飛
    if(nowS-ckT>4){const ppl=[];if(inWorld&&!me.esc)ppl.push(me);for(const r of R.values())if(!r.esc)ppl.push(r);
-     for(const c of ppl){if(!c.m)continue;const dx=cx-c.x,dy=cy-c.y;if(Math.abs(dx)<20&&Math.abs(dy)<11){const cur=ckStage(nowS,cyc);if(cur>=5)continue;ckT=nowS;ckDir=dx>=0?1:-1;ckP=[];
+     for(const c of ppl){if(!c.m)continue;const dx=cx-c.x,dy=cy-c.y;if(Math.abs(dx)<26&&Math.abs(dy)<18){const cur=ckStage(nowS,cyc);if(cur>=5)continue;ckT=nowS;ckDir=dx>=0?1:-1;ckP=[];
        for(let i=0;i<16+cur*7;i++)ckP.push({x:cx+(Math.random()-.5)*34,y:cy-Math.random()*(8+cur*6),vx:ckDir*(30+Math.random()*140)+(Math.random()-.5)*40,vy:-(80+Math.random()*150),c:cur>=4&&i<2?(i?'#2f6fe4':'#e03131'):Math.random()<.5?'#d9b86c':'#c4a057',s:2+Math.random()*3});
        const v=att(cx,cy);if(v>.05){SFX.thud(v);noise(.35,.25*v,900,.8,'lowpass')}break}}}
    const ku=nowS-ckT,st=ckStage(nowS,cyc),roll=ku>.25&&ku<3.2;
@@ -924,6 +947,8 @@ function npcSay(n,i,t){
   const c=hs(i*17+9,k)<.15,txt=c?COMPLAIN[Math.floor(hs(i*19+2,k)*COMPLAIN.length)]:PHRASES[Math.floor(hs(i*23+4,k)*PHRASES.length)];
   return{txt,age:u-st,key:k};
 }
+function npcHit(x,y){return blocked(x,y-3)||blocked(x-6,y-3)||blocked(x+6,y-3)}
+function npcClamp(bx,by,x,y){if(!npcHit(x,y))return[x,y];if(npcHit(bx,by))return[bx,by];let lo=0,hi=1;for(let k=0;k<7;k++){const m=(lo+hi)/2;if(npcHit(bx+(x-bx)*m,by+(y-by)*m))hi=m;else lo=m}return[bx+(x-bx)*lo,by+(y-by)*lo]}
 function npcPosNow(i,t,now){const n=NPC[i],st=npcNow(n,t),o=npcOff(n,now);return o?{x:st.x+o.ox,y:st.y+o.oy}:st}
 
 const EM_N=4;
@@ -1058,7 +1083,7 @@ function rpgDraw(now,inV){
 function peersIn(sc){return[...R.values()].filter(r=>r.sc===sc&&!r.esc&&Array.isArray(r.lk)).sort((a,b)=>String(a.id)<String(b.id)?-1:1)}
 function peerRoles(){let a=0,b=0;for(const r of R.values()){if(r.ro==='work')b++;else if(r.ro==='stu')a++}return[a,b]}
 function remoteExtra(r,s){
-  const now=performance.now()/1000,fresh=r.fresh;r.fresh=0;rpgRemote(r,s,fresh);npcPushRemote(r,s,fresh,now);r.ro=s.ro==='work'||s.ro==='stu'?s.ro:'';
+  const now=performance.now()/1000,fresh=r.fresh;r.fresh=0;rpgRemote(r,s,fresh);npcPushRemote(r,s,fresh,now);r.ro=s.ro==='work'||s.ro==='stu'?s.ro:'';r.tl=Number.isInteger(s.tl)&&s.tl>=0&&s.tl<=13?s.tl:-1;
   const es=Number.isInteger(s.es)?s.es:0,ps=Number.isInteger(s.ps)?s.ps:0;
   if(es!==r.es){r.es=es;if(!fresh&&Number.isInteger(s.em)&&s.em>=1&&s.em<=EM_N){r.em=s.em;r.emT=now;const v=att(r.x,r.y);if(v>.05)SFX.pop(v)}}
   if(ps!==r.ps){r.ps=ps;if(!fresh&&Number.isInteger(s.ph)&&s.ph>=0&&s.ph<PHRASES.length){r.ph=s.ph;r.phT=now;const v=att(r.x,r.y);if(v>.05)SFX.talk(v)}}
@@ -1080,6 +1105,7 @@ function drawEmote(x,y,k,age){
   if(k===4){P(1,2,2,10,'#1d2433');P(3,2,4,2,'#1d2433');P(5,4,2,2,'#1d2433');P(-4,10,5,4,'#1d2433')}
 }
 function drawPhrase(x,y,txt,age){
+  txt=tr(txt);
   ctx.font='700 12px "Noto Sans TC",sans-serif';const w=Math.min(190,ctx.measureText(txt).width+14),by=Math.round(y-(age<.15?(1-age/.15)*6:0));
   bubbleBox(Math.round(x),by,w,20);ctx.fillStyle='#1d2433';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,Math.round(x),by-9.5,w-10);
 }
@@ -1167,13 +1193,13 @@ const scv=$('scv'),sg=scv.getContext('2d');scv.width=SW*SK;scv.height=SH*SK;
 let g=sg,S=null,held=null,ptr={x:-99,y:-99,down:false};
 const SCX={};
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-const TX=(s,x,y,sz,c,al,wt)=>{g.font=`${wt||700} ${sz}px "Noto Sans TC",sans-serif`;g.fillStyle=c;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,x,y)};
+const TX=(s,x,y,sz,c,al,wt)=>{const f=w=>`${wt||700} ${w}px "Noto Sans TC",sans-serif`;let t=s;if(LANG==='en'){t=tr(s);if(t!==s)sz=fitSz(g,String(s),t,sz,f)}g.font=f(sz);g.fillStyle=c;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(t,x,y)};
 const PS=(lk,x,y,s,d,f,hu)=>{g.drawImage(spr(lk,d||0,f||0,hu||0),Math.round(x-8*s),Math.round(y-24*s),16*s,24*s)};
 const CI=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 const inR=(p,h)=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h;
 function openScene(id,o){
   S=Object.assign({id,t:0,mode:null},o||{});held=null;sceneOpen=true;keys.clear();target=null;pressing=false;closeMenus();
-  $('scn').hidden=false;document.body.classList.add('insc');$('sdlg').hidden=true;SCX[id].enter&&SCX[id].enter(S);invRender();SFX.door();
+  $('scn').hidden=false;document.body.classList.add('insc');$('sdlg').hidden=true;$('ssub').hidden=true;$('ssub').style.opacity=1;$('ssub').style.transition='';SCX[id].enter&&SCX[id].enter(S);invRender();SFX.door();
 }
 function closeScene(){document.body.classList.remove('insc');sceneOpen=false;S=null;held=null;$('scn').hidden=true;$('sdlg').hidden=true;$('rmod').hidden=true;me.y+=6;camInit=false;fade=1}
 function warpTo(id,o){if(!S)return;S.warp={t:0,to:id,o};SFX.warp()}
@@ -1896,6 +1922,9 @@ const ESC_MAX=13;
 let specI=0,collapseL=0,endShown=false;
 let testL=(()=>{const m=/^#collapse-(\d+)$/.exec(location.hash);return m?Math.min(ESC_MAX,+m[1]):null})();
 const SCN_NAME={apt:'REAL 公寓',office:'REAL 企業',dorm:'宿舍',bfast:'美食街・早餐攤',stall:'美食街・攤販',class:'REAL 大學・教室',store:'便利商店',job:'REAL 餐飲',other:'THE OTHER SIDE',campus:'校園'};
+// 展示測試的人數會同步給所有玩家：取場上任何人設定的最大值
+function sharedTL(){let m=testL==null?-1:testL;for(const r of R.values())if(Number.isInteger(r.tl)&&r.tl>m)m=r.tl;return m}
+function effL(){const s=sharedTL();return s>=0?Math.min(ESC_MAX,s):Math.min(ESC_MAX,escCount())}
 function escCount(){let n=me.esc?1:0;for(const r of R.values())if(r.esc)n++;return n}
 function enterSpectate(){me.esc=1;target=null;pressing=false;keys.clear();closeMenus();$('act').hidden=true;$('phn').hidden=true;$('spec').hidden=false;lastKey='';specPick(0)}
 function specList(){const a=[];for(const r of R.values())if(!r.esc&&r.lk)a.push(r);return a}
@@ -1905,15 +1934,16 @@ function specLabel(){const tg=specTarget();
   if(tg.npc){$('spn').textContent='這個世界裡已經沒有其他玩家了';$('sps').textContent='你正在看一位 NPC。它不知道你在看它。'}
   else{const r=tg.r,O=OUT[r.lk[0]][r.lk[2]],H=HAIR[r.lk[0]][r.lk[1]];$('spn').textContent=`玩家 ${tg.i+1} / ${tg.n}　${O.n}・${H.n}`;
     const stg=(r.ro==='work'?RCX.STG_W:RCX.STG_S)[r.st];$('sps').textContent=(r.sc?`正在第一人稱場景：${SCN_NAME[r.sc]||r.sc}`:r.y>WH?'在室內走動':'在街上走動')+(stg?`　｜　手機上的下一項：${stg.t} ${stg.n}`:'　｜　行程已全部完成')}
-  $('escn').textContent=Math.min(ESC_MAX,testL!=null?testL:escCount());
+  $('escn').textContent=effL();
 }
 $('spl').addEventListener('click',()=>{SFX.click();specPick(-1)});$('spr').addEventListener('click',()=>{SFX.click();specPick(1)});
 addEventListener('keydown',e=>{if(!me.esc)return;if(e.code==='ArrowLeft'){specPick(-1);e.preventDefault()}if(e.code==='ArrowRight'){specPick(1);e.preventDefault()}});
 let specLT=0;
 function collapseTick(dt,now){
-  const L=testL!=null?testL:Math.min(ESC_MAX,escCount());collapseL+=(L-collapseL)*Math.min(1,dt*.6);if(Math.abs(L-collapseL)<.01)collapseL=L;
+  const L=effL();collapseL+=(L-collapseL)*Math.min(1,dt*.6);if(Math.abs(L-collapseL)<.01)collapseL=L;
   if(me.esc&&now-specLT>500){specLT=now;specLabel()}
   {const sv=cSev();if(sv>0&&AC&&!muted&&ready('drone',3.5,now/1000)){CUR='amb';tone(55+sv*26,3.6,'sawtooth',.045*sv);if(sv>.3&&Math.random()<sv*.5)SFX.glitch()}}
+  if(L<ESC_MAX&&endShown&&escCount()<ESC_MAX){endShown=false;$('endov').hidden=true}
   if(L>=ESC_MAX&&!endShown&&inWorld){endShown=true;$('endov').hidden=false;$('endn').textContent=ESC_MAX}
 }
 // 崩解程度：第 6 人離開才開始出現痕跡，第 12 人時畫面中央仍看得到
@@ -1939,14 +1969,14 @@ $('endgo').addEventListener('click',()=>{SFX.click();$('endov').hidden=true;if(!
 // 展示測試：在「音效設定」裡模擬已離開的人數
 {const sp=$('sp');if(sp){const d=document.createElement('label');d.className='vr';d.innerHTML='<span>展示測試：模擬已離開人數</span><output id="o-esc"></output><input type="range" min="-1" max="13" step="1" id="v-esc">';
   const tg=sp.querySelector('.tg');sp.insertBefore(d,tg||null);const inp=d.querySelector('input'),out=d.querySelector('output');inp.value=testL==null?-1:testL;
-  const upd=()=>{const v=+inp.value;testL=v<0?null:v;out.textContent=v<0?'關（照實際人數）':v+' / 13 人';if(testL==null||testL<ESC_MAX){endShown=false;$('endov').hidden=true}};inp.addEventListener('input',upd);upd()}}
+  const upd=()=>{const v=+inp.value;testL=v<0?null:v;out.textContent=v<0?'關（照實際人數）':v+' / 13 人（全場同步）';lastKey='';if(testL==null||testL<ESC_MAX){endShown=false;$('endov').hidden=true}};inp.addEventListener('input',upd);upd()}}
 // 重新開始：清除自己的遊戲進度，從第 1 天被鬧鐘叫醒
 {const sp=$('sp');if(sp){const b=document.createElement('button');b.type='button';b.textContent='重新開始遊戲（清除我的進度）';b.style.cssText='width:100%;min-height:44px;margin-top:10px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;color:#c92a2a';
   let arm=0;b.addEventListener('click',()=>{SFX.click();if(!arm){arm=1;b.textContent='再按一次確認：所有進度都會清除';b.style.background='#ffe3e3';setTimeout(()=>{arm=0;b.textContent='重新開始遊戲（清除我的進度）';b.style.background='#fff'},4000);return}
-    try{localStorage.removeItem('realcity-v1')}catch(e){}location.reload()});sp.appendChild(b)}}
+    try{localStorage.removeItem('realcity-v1');localStorage.removeItem('realcity-poop')}catch(e){}location.reload()});sp.appendChild(b)}}
 // 崩解時，跟店員、主管、阿姨等 NPC 的對話也會壞掉
 const DLG_LOST=[' ……我剛剛說到哪了？',' ……你是誰？',' ……今天是第幾天？',' ……',' ……這句話我好像說過了。'];
-function dlgGlitch(s){s=String(s);const v=cSev();if(v<=0)return s;const p=v*.32;
+function dlgGlitch(s){s=tr(String(s));const v=cSev();if(v<=0)return s;const p=v*.32;
   let o=s.split('').map(c=>c!==' '&&Math.random()<p?'█▓▒░ㄓ#＿'[(Math.random()*7)|0]:c).join('');
   if(v>.45&&Math.random()<v*.5)o+=DLG_LOST[(Math.random()*DLG_LOST.length)|0];return o}
 // 學生／上班族的分配機率（展示設定）
@@ -2059,12 +2089,13 @@ function loop(now){
     if(n.lko&&!ka)n.lko=null;
     if(n.ko&&n.koSeen!==n.ko.t0){n.koSeen=n.ko.t0;if(t-n.ko.t0<.5){const v=att(x,y);if(v>.05)SFX.crash(v)}}
     if(ka){x+=ka.dx;y+=ka.dy;z=ka.z;rot=ka.rot;daze=ka.daze;if(ka.back){d=dirOf(-ka.dx,-ka.dy);f=frameOf(1,nowS*45)}else f=0}
+    if(x!==st.x||y!==st.y){const c=npcClamp(st.x,st.y,x,y);x=c[0];y=c[1]}
     if(collapseL>=6&&hs(i,91)<(collapseL-5)/8&&Math.random()<.08)x+=(Math.random()-.5)*22;if(collapseL>=9&&hs(i,92)<(collapseL-8)/6)f=0;
     let na=0;const pa=n.pa;if(pa&&!ka&&!o){const u=nowS-pa.t0;if(u<.5){const e=u<.12?u/.12:Math.max(0,1-(u-.12)/.38);x+=pa.dx*7*e;y+=pa.dy*7*e;d=dirOf(pa.dx,pa.dy);f=0;na=u<.38?1:0}}
     if(!inV(x,y))continue;E.push({y,x,lk:n.lk,d,f,z,rot,daze,na});
-    const sy=n.pb&&nowS>=n.pb.t0&&nowS-n.pb.t0<2.4?{txt:n.pb.txt,age:nowS-n.pb.t0,key:-1-n.pb.t0}:npcSay(n,i,t);if(sy){NS.push({x,y,txt:glitchTxt(sy.txt),age:sy.age});if(n.sayK!==sy.key){n.sayK=sy.key;if(sy.age<.5){const v=att(x,y);if(v>.05)SFX.talk(v*.6)}}}}
-  for(const r of R.values())if(!r.esc&&inV(r.x,r.y))E.push({y:r.y,x:r.x,lk:r.lk,d:r.d,f:frameOf(r.m,r.walk),z:r.z,rot:r.rot,daze:r.k,h:r.h,fe:r.fe,na:!!(r.pushT&&now/1000-r.pushT<.25)});
-  if(inWorld&&!me.esc){const k=me.ko;E.push({y:me.y,x:me.x,lk:me.lk,d:me.d,f:frameOf(me.m,me.walk),z:k?k.z:(me.shove?Math.sin(Math.min(1,me.shove.t/.4)*Math.PI)*7:0),rot:k?k.rot:0,daze:k&&k.ph==='down',h:me.hurt,fe:me.fe,na:!!(me.pushT&&now/1000-me.pushT<.25)})}
+    const sy=n.pb&&nowS>=n.pb.t0&&nowS-n.pb.t0<2.4?{txt:n.pb.txt,age:nowS-n.pb.t0,key:-1-n.pb.t0}:npcSay(n,i,t);if(sy){NS.push({x,y,txt:glitchTxt(tr(sy.txt)),age:sy.age});if(n.sayK!==sy.key){n.sayK=sy.key;if(sy.age<.5){const v=att(x,y);if(v>.05)SFX.talk(v*.6)}}}}
+  for(const r of R.values())if(!r.esc&&inV(r.x,r.y))E.push({y:r.y,x:r.x,lk:r.lk,d:r.d,f:frameOf(r.m,r.walk),z:r.z,rot:r.rot,daze:r.k,h:r.h,fe:r.fe,pp:r.pp,na:!!(r.pushT&&now/1000-r.pushT<.25)});
+  if(inWorld&&!me.esc){const k=me.ko;E.push({y:me.y,x:me.x,lk:me.lk,d:me.d,f:frameOf(me.m,me.walk),z:k?k.z:(me.shove?Math.sin(Math.min(1,me.shove.t/.4)*Math.PI)*7:0),rot:k?k.rot:0,daze:k&&k.ph==='down',h:me.hurt,fe:me.fe,pp:me.pp,ppT:me.ppT,na:!!(me.pushT&&now/1000-me.pushT<.25)})}
   for(const[a,b]of TREES){const x=(a+.5)*T,y=(b+.8)*T;if(inV(x,y))E.push({y,x,tree:1})}
   for(const P of POLES)if(inV(P.x,P.y))E.push({y:P.y,x:P.x,pole:P});
   beachEnts(E,t,nowS,inV,NS);seaSign(E,inV);gpEnts(E,t,inV,nowS);gasProps(E,inV);
@@ -2074,7 +2105,7 @@ function loop(now){
   for(const r of R.values())if(r.pa&&inV(r.x,r.y))for(let j=0;j<5;j++){const st=swarmPos(r.x,r.y,j,now/1000);E.push({y:st.y,x:st.x,pig:st,col:'#8e98a8'})}
   featherStep(dt);
   E.sort((a,b)=>a.y-b.y);
-  for(const e of E)e.draw?e.draw():e.tree?drawTree(e.x,e.y):e.pole?drawPole(e.pole,t):e.pig?drawPig(e.pig,e.col,now/1000,e.warn):e.feed?drawFeeder(e.feed,e.fi,t):drawCharAt(e.x,e.y,e.lk,e.d,e.f,e.z,e.rot,e.daze,t,e.h,e.fe,e.na);
+  for(const e of E)e.draw?e.draw():e.tree?drawTree(e.x,e.y):e.pole?drawPole(e.pole,t):e.pig?drawPig(e.pig,e.col,now/1000,e.warn):e.feed?drawFeeder(e.feed,e.fi,t):(drawCharAt(e.x,e.y,e.lk,e.d,e.f,e.z,e.rot,e.daze,t,e.h,e.fe,e.na),e.pp&&!e.rot&&drawPoop(e.x,e.y-(e.z||0),e.pp,e.ppT));
   rpgDraw(now/1000,inV);if(inWorld&&!me.esc&&me.room<0)wade(me.x,me.y);for(const r of R.values())if(!r.esc)wade(r.x,r.y);
   drawCanopy();drawToss(t);
   drawFeathers();
@@ -2089,4 +2120,19 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+{const TRO=new WeakMap();
+ const skip=n=>{const p=n.parentNode;return!p||(p.closest&&p.closest('[translate=no],script,style'))};
+ function trText(n){if(skip(n))return;const cur=n.data,o=TRO.get(n);if(o&&cur===o.en)return;if(!CJK.test(cur))return;
+   const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(cur),en=m[1]+tr(m[2])+m[3];if(en===cur)return;TRO.set(n,{zh:cur,en});n.data=en}
+ function trWalk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trText(n);
+   if(root.querySelectorAll)root.querySelectorAll('[placeholder]').forEach(e=>{if(CJK.test(e.placeholder)){e.dataset.phzh=e.placeholder;e.placeholder=tr(e.placeholder)}})}
+ function unWalk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=TRO.get(n);if(o&&n.data===o.en)n.data=o.zh}
+   document.querySelectorAll('[data-phzh]').forEach(e=>{e.placeholder=e.dataset.phzh;delete e.dataset.phzh})}
+ new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')trText(m.target);else for(const a of m.addedNodes){if(a.nodeType===3)trText(a);else if(a.nodeType===1)trWalk(a)}}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+ const ZT=document.title;
+ function mark(){document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG))}
+ window.__setLang=function(l){LANG=l==='en'?'en':'zh';try{localStorage.setItem('realcity-lang',LANG)}catch(e){}TRC.clear();FIT.clear();
+   if(LANG==='en')trWalk(document.body);else unWalk();document.documentElement.lang=LANG==='en'?'en':'zh-Hant';document.title=LANG==='en'?'REAL CITY':ZT;mark();window.__reRender&&window.__reRender()};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.preventDefault();window.__setLang(b.dataset.lang)});
+ mark();if(LANG==='en')window.__setLang('en');}
 }
