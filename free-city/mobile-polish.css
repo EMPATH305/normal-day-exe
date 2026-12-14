@@ -136,3 +136,24 @@ button,.ob,.sop,.it,.mb,.ab,.hb{touch-action:manipulation}
   #scn #rotate{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){#joy i,#touchHelp{transition:none!important}}
+
+/* Short landscape: use the entire scene when exploring; reserve a readable
+   side panel only while dialogue is open. Preserve canvas aspect ratio. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  #scn #scwrap{grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  #scn #scwrap::before{display:none}
+  #scn #scv{width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9));height:auto;aspect-ratio:16/9}
+  #scn #scwrap:has(#sdlg:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(230px,36%)}
+  #scn #scwrap:has(#sdlg:not([hidden]))::before{display:block}
+  #scn #sinv{max-width:60%}
+  #scn #scwrap:has(#sdlg:not([hidden])) #sinv{max-width:calc(36% - 16px)}
+  #scn #sdlg{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 72px);min-width:0}
+  #scn #sdw{font-size:14px}
+  #scn #sdt{font-size:16px;line-height:1.5}
+  #scn .sop{font-size:15px;min-height:44px;flex:1 1 100%;white-space:normal}
+  #scn #ssub{left:50%;max-width:75%;font-size:14px}
+  #scn #scwrap:has(#sdlg:not([hidden])) #ssub{left:32%;max-width:58%}
+  #scn #sback{min-height:44px;min-width:44px}
+  .ob,.go,.hb{min-height:44px}
+  #touchHelp{max-height:calc(100dvh - 84px);overflow-y:auto}
+}
