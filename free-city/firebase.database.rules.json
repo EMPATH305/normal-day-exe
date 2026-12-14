@@ -98,7 +98,75 @@
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0"
               },
               "ro": {
-                ".validate": "newData.isString() && (newData.val() === 'student' || newData.val() === 'work')"
+                ".validate": "newData.isString() && (newData.val() === 'stu' || newData.val() === 'work')"
+              },
+              "np": {
+                ".validate": "newData.hasChildren(['i','n','dx','dy','s'])",
+                "i": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 200 && newData.val() % 1 === 0"
+                },
+                "n": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 === 0"
+                },
+                "dx": {
+                  ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+                },
+                "dy": {
+                  ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+                },
+                "s": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 110 && newData.val() % 1 === 0"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "rg": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+              },
+              "fx": {
+                ".validate": "newData.hasChildren(['n','x','y','d'])",
+                "n": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 === 0"
+                },
+                "x": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2048"
+                },
+                "y": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3072"
+                },
+                "d": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "gp": {
+                "0": {
+                  ".validate": "newData.isString() && newData.val().length <= 39 && newData.val().matches(/^[-0-9.]+$/)"
+                },
+                "1": {
+                  ".validate": "newData.isString() && newData.val().length <= 39 && newData.val().matches(/^[-0-9.]+$/)"
+                },
+                "2": {
+                  ".validate": "newData.isString() && newData.val().length <= 39 && newData.val().matches(/^[-0-9.]+$/)"
+                },
+                "3": {
+                  ".validate": "newData.isString() && newData.val().length <= 39 && newData.val().matches(/^[-0-9.]+$/)"
+                },
+                "4": {
+                  ".validate": "newData.isString() && newData.val().length <= 39 && newData.val().matches(/^[-0-9.]+$/)"
+                },
+                "5": {
+                  ".validate": "newData.isString() && newData.val().length <= 39 && newData.val().matches(/^[-0-9.]+$/)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "sc": {
+                ".validate": "newData.isString() && newData.val().length <= 12 && newData.val().matches(/^[a-z]*$/)"
               }
             }
           },
