@@ -28,8 +28,13 @@ assert(config.includes('normal-day-free-city-default-rtdb.asia-southeast1.fireba
 const session=rules.rules.freecity.rooms['$roomId'].players['$sessionId'];
 assert(session['.write'].includes('auth.uid'),'Unauthenticated player writes are forbidden');
 assert(session['.validate'].includes("'uid'"),'Required presence fields missing');
-for(const prop of ['uid','lk','x','y','d','t','fe','pa','em','es','ph','ps','pu','esc','st','ro'])
+for(const prop of ['uid','lk','x','y','d','t','fe','pa','em','es','ph','ps','pu','esc','st','ro','pp','tl'])
  assert(session[prop],'Missing Firebase rule: '+prop);
 assert(session.y['.validate'].includes('3072'),'Interior room coordinates blocked by rules');
+assert(game.includes('pp:me.pp|0')&&game.includes('tl:testL==null?-1:testL'),'New player effects and classroom demonstration must be sent');
+assert(adapter.includes('pp:Math.round(bounded(p.pp,0,3))'),'Poop effect was dropped from Firebase serialization');
+assert(adapter.includes('tl:Math.round(bounded(p.tl,-1,13,-1))'),'Shared demo value was dropped from Firebase serialization');
+assert(adapter.includes("'sc','pp','tl'"),'Older RTDB rules fallback must discard unsupported new keys');
+assert(session.pp['.validate'].includes('<= 3')&&session.tl['.validate'].includes('<= 13'),'Effect and demo data must be bounded');
 new Function(game);new Function(adapter);new Function(config);
 console.log('PASS: Uploaded REAL CITY engine, deferred Firebase SDK, authenticated presence, room adapter and rules.');
