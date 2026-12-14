@@ -14,3 +14,4 @@ jobs:
           node-version: '22'
       - run: node scripts/check-real-city.mjs
       - run: node scripts/check-mobile-demo.mjs
+      - run: node scripts/check-mobile-browser.mjs
