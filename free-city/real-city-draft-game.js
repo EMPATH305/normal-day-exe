@@ -1244,7 +1244,23 @@ $('sback').addEventListener('click',()=>{if(S&&S.mode){SFX.click();const M=MODES
 addEventListener('keydown',e=>{if(sceneOpen&&e.code==='Escape'&&S&&S.mode){const M=MODES[S.mode];S.mode=null;M.close&&M.close(S)}});
 function badgeCard(){modal(`<div class="badge${RC.broken.job?' blank':''}">${RC.broken.job?'':`<b>REAL CITY FOOD SERVICE</b><p>職稱：餐飲工作者</p><p>員工編號：RC-0830</p><p>狀態：工作中</p><small>您的身分，就是您的使命。</small>`}</div>`,[{t:'收起'}])}
 const MODES={};
-function updateSceneUI(){$('sback').hidden=!(S&&S.mode)}
+let cookTouch=null,cookTouchKey='';
+function updateSceneUI(){
+ $('sback').hidden=!(S&&S.mode);
+ if(!cookTouch&&matchMedia('(pointer:coarse)').matches){
+  cookTouch=document.createElement('div');cookTouch.id='cookTouch';cookTouch.hidden=true;
+  const status=document.createElement('span'),button=document.createElement('button');
+  button.type='button';cookTouch.append(status,button);$('scwrap').append(cookTouch);
+  button.onclick=()=>{if(!S||S.id!=='job'||S.mode||S.warp||dlgOpen()||!S.go||S.off||RC.broken.job||S.cook!=null||S.asm!=null||S.del!=null||held)return;const h=SCX.job.hot(S)[S.step];if(h){SFX.click();h.f(S)}};
+ }
+ if(!cookTouch)return;
+ const show=matchMedia('(pointer:coarse)').matches&&S&&S.id==='job'&&S.go&&!S.off&&!RC.broken.job&&!S.mode&&!S.warp&&!dlgOpen()&&!held;
+ cookTouch.hidden=!show;if(!show)return;
+ const busy=S.cook!=null||S.asm!=null||S.del!=null;
+ const label=LANG==='en'?['Grill','Assemble','Serve'][S.step]:['煎肉','組裝漢堡','出餐'][S.step];
+ const key=[LANG,S.done,S.step,busy].join(':');
+ if(key!==cookTouchKey){cookTouchKey=key;cookTouch.firstChild.textContent=(LANG==='en'?'Orders ':'訂單 ')+S.done+'/5';cookTouch.lastChild.textContent=busy?(LANG==='en'?'Working…':'進行中…'):label;cookTouch.lastChild.disabled=busy}
+}
 
 $('phn').addEventListener('click',()=>{SFX.click();phoneOpen()});
 let clkS='';function clkTick(){const c=clockNow();if(c!==clkS){clkS=c;$('clk').textContent=c}}
