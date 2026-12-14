@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>REAL CITY</title>
-<meta name="description" content="REAL CITY is an original interconnected multiplayer pixel city. Explore daily-life routines, question odd events and discover your own way outside.">
+<meta name="description" content="REAL CITY, an original multiplayer fantasy pixel world featuring daily routines, bilingual play, and hidden paths to freedom.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 <style>#b-pu.rpg{background:#ffd23f!important;color:#5a1d00!important}</style>
 <style>#rtoast{z-index:30!important}#sp{z-index:46!important}</style>
-<!-- Existing Firebase classroom backend; the uploaded draft remains one single-map game. -->
+<!-- Reuse the existing Firebase project and classroom multiplayer room. -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="card">
     <div class="top">
       <div><h1>REAL CITY</h1><p class="sub">選一個你認得出來的自己，然後走進人群。</p></div>
-      
+      <div class="lng" translate="no"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
     </div>
     <div class="grid">
       <div class="stage"><div class="pad"></div><canvas id="pv" width="16" height="24"></canvas></div>
@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .sp .bt button{flex:1;min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700}
 .sp .bt .ok{background:var(--acc);color:#fff}
 </style>
-<div id="sp" class="sp" hidden role="dialog" aria-label="音效設定"><h3>音效設定</h3><label class="vr"><span>總音量</span><output id="o-master"></output><input type="range" min="0" max="150" step="5" id="v-master" data-k="master"></label><label class="vr"><span>角色（腳步、被撞、受傷）</span><output id="o-me"></output><input type="range" min="0" max="150" step="5" id="v-me" data-k="me"></label><label class="vr"><span>車子（喇叭、煞車）</span><output id="o-car"></output><input type="range" min="0" max="150" step="5" id="v-car" data-k="car"></label><label class="vr"><span>鴿子</span><output id="o-pig"></output><input type="range" min="0" max="150" step="5" id="v-pig" data-k="pig"></label><label class="vr"><span>環境（鳥叫、號誌）</span><output id="o-amb"></output><input type="range" min="0" max="150" step="5" id="v-amb" data-k="amb"></label><label class="vr"><span>介面按鈕</span><output id="o-ui"></output><input type="range" min="0" max="150" step="5" id="v-ui" data-k="ui"></label><label class="tg"><input type="checkbox" id="v-mute">全部靜音</label><div class="bt"><button id="v-reset">恢復預設</button><button id="sp-x" class="ok">完成</button></div></div>
+<div id="sp" class="sp" hidden role="dialog" aria-label="音效設定"><h3>音效設定</h3><div class="lngrow" translate="no"><span>語言 Language</span><div class="lng"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div></div><label class="vr"><span>總音量</span><output id="o-master"></output><input type="range" min="0" max="150" step="5" id="v-master" data-k="master"></label><label class="vr"><span>角色（腳步、被撞、受傷）</span><output id="o-me"></output><input type="range" min="0" max="150" step="5" id="v-me" data-k="me"></label><label class="vr"><span>車子（喇叭、煞車）</span><output id="o-car"></output><input type="range" min="0" max="150" step="5" id="v-car" data-k="car"></label><label class="vr"><span>鴿子</span><output id="o-pig"></output><input type="range" min="0" max="150" step="5" id="v-pig" data-k="pig"></label><label class="vr"><span>環境（鳥叫、號誌）</span><output id="o-amb"></output><input type="range" min="0" max="150" step="5" id="v-amb" data-k="amb"></label><label class="vr"><span>介面按鈕</span><output id="o-ui"></output><input type="range" min="0" max="150" step="5" id="v-ui" data-k="ui"></label><label class="tg"><input type="checkbox" id="v-mute">全部靜音</label><div class="bt"><button id="v-reset">恢復預設</button><button id="sp-x" class="ok">完成</button></div></div>
 <style>
 .act{position:fixed;right:10px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .ab{min-height:48px;min-width:72px;padding:0 14px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-weight:900;font-size:15px}
@@ -201,7 +201,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
 
 <script defer src="real-city-draft-game.js"></script>
-
 <style>
 @media (max-height:500px){
   .cr{place-items:start center;padding:8px}.card{padding:12px 16px}.cr h1{font-size:28px}.cr .sub{display:none}
@@ -220,5 +219,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (orientation:portrait) and (pointer:coarse){#rotov{display:flex}}
 </style>
 <div id="rotov"><i></i><b>請把手機轉成橫向</b><span>REAL CITY 需要橫向畫面才能遊玩</span></div>
+<style>
+.lng{display:flex;gap:6px}.lng button{min-height:40px;padding:0 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:900;font-size:14px}.lng button.on{background:var(--blue);color:#fff}
+.lngrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:700;font-size:14px}
+</style>
 </body>
 </html>
