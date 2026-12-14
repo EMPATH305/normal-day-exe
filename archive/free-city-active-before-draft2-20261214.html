@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REAL CITY</title>
+<meta name="description" content="REAL CITY is an original interconnected multiplayer pixel city. Explore daily-life routines, question odd events and discover your own way outside.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--acc:#ff7a1a;--blue:#2f6fe4;--paper:#fffdf7;--mute:#4a5468}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#3aa3d9;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>#b-pu.rpg{background:#ffd23f!important;color:#5a1d00!important}</style>
+<style>#rtoast{z-index:30!important}#sp{z-index:46!important}</style>
+<!-- Existing Firebase classroom backend; the uploaded draft remains one single-map game. -->
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="firebase-config.js"></script>
+<script defer src="firebase-room-adapter.js"></script>
+</head>
+<body>
+
+<style>
+#w{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
+</style>
+<canvas id="w"></canvas>
+
+<style>
+.cr{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(rgba(143,211,255,.6),rgba(143,211,255,.2));z-index:10;overflow:auto}
+.card{width:min(760px,100%);background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cr h1{font-family:"DotGothic16","Noto Sans TC",sans-serif;font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0;letter-spacing:.06em}
+.sub{margin:8px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:22px;margin-top:18px}
+.stage{position:relative;min-height:260px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse 70% 30% at 50% 78%,#d8d0bf 60%,transparent 61%),#7cc464}
+#pv{position:relative;z-index:1;width:128px;height:192px;image-rendering:pixelated}
+.pad{position:absolute;left:50%;top:calc(50% + 82px);width:84px;height:20px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.22)}
+.cr h2{font-size:14px;margin:0 0 6px;color:var(--mute)}
+.grp{margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ob{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;background:#fff;border:3px solid var(--ink);border-radius:10px;font-weight:700;font-size:15px}
+.ob i{width:16px;height:16px;border-radius:4px;border:2px solid var(--ink)}
+.ob.on{background:var(--blue);color:#fff}
+.go{width:100%;min-height:54px;margin-top:4px;background:var(--acc);color:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);font-size:19px;font-weight:900;letter-spacing:.1em}
+.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.card{padding:16px}.grid{grid-template-columns:minmax(0,1fr);gap:14px}.stage{min-height:220px}}
+</style>
+<div id="cr" class="cr">
+  <div class="card">
+    <div class="top">
+      <div><h1>REAL CITY</h1><p class="sub">選一個你認得出來的自己，然後走進人群。</p></div>
+      
+    </div>
+    <div class="grid">
+      <div class="stage"><div class="pad"></div><canvas id="pv" width="16" height="24"></canvas></div>
+      <div id="opts">
+        <div class="grp"><h2>性別</h2><div class="row" id="og"></div></div>
+        <div class="grp"><h2>髮型</h2><div class="row" id="oh"></div></div>
+        <div class="grp"><h2>服裝</h2><div class="row" id="oo"></div></div>
+        <button id="go" class="go">進入 REAL CITY</button>
+        <p id="msg" class="msg"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.hud>*{pointer-events:auto}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:15px}
+.pill b{font-family:"DotGothic16","Noto Sans TC",sans-serif;font-size:19px;font-weight:400}
+.dot{width:10px;height:10px;border-radius:50%;background:#b8b8b8}
+.dot.on{background:#27ae60}
+.tools{display:flex;gap:8px;align-items:center}
+.hb{min-height:44px;padding:0 16px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-weight:700}
+.hint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;text-align:center;background:rgba(29,36,51,.88);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;transition:opacity .8s;z-index:5;pointer-events:none}
+</style>
+<div id="hud" class="hud" hidden>
+  <div class="pill"><b>REAL CITY</b><span id="clk" class="clk"></span><span id="dot" class="dot"></span><span id="cnt">單人模式</span></div>
+  <div class="tools"><button id="phn" class="hb">手機</button><button id="snd" class="hb" aria-expanded="false" aria-controls="sp">音效設定</button></div>
+</div>
+<style>
+.sp{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:10px;z-index:8;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
+.sp h3{margin:0 0 10px;font-size:17px}
+.sp .vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:10px;font-size:14px;font-weight:700}
+.sp .vr output{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.sp input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+.sp .tg{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.sp .tg input{width:22px;height:22px;accent-color:var(--acc)}
+.sp .bt{display:flex;gap:8px;margin-top:6px}
+.sp .bt button{flex:1;min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700}
+.sp .bt .ok{background:var(--acc);color:#fff}
+</style>
+<div id="sp" class="sp" hidden role="dialog" aria-label="音效設定"><h3>音效設定</h3><label class="vr"><span>總音量</span><output id="o-master"></output><input type="range" min="0" max="150" step="5" id="v-master" data-k="master"></label><label class="vr"><span>角色（腳步、被撞、受傷）</span><output id="o-me"></output><input type="range" min="0" max="150" step="5" id="v-me" data-k="me"></label><label class="vr"><span>車子（喇叭、煞車）</span><output id="o-car"></output><input type="range" min="0" max="150" step="5" id="v-car" data-k="car"></label><label class="vr"><span>鴿子</span><output id="o-pig"></output><input type="range" min="0" max="150" step="5" id="v-pig" data-k="pig"></label><label class="vr"><span>環境（鳥叫、號誌）</span><output id="o-amb"></output><input type="range" min="0" max="150" step="5" id="v-amb" data-k="amb"></label><label class="vr"><span>介面按鈕</span><output id="o-ui"></output><input type="range" min="0" max="150" step="5" id="v-ui" data-k="ui"></label><label class="tg"><input type="checkbox" id="v-mute">全部靜音</label><div class="bt"><button id="v-reset">恢復預設</button><button id="sp-x" class="ok">完成</button></div></div>
+<style>
+.act{position:fixed;right:10px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.ab{min-height:48px;min-width:72px;padding:0 14px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-weight:900;font-size:15px}
+.ab small,.mb kbd{display:none;font:700 11px "Noto Sans TC",sans-serif;color:var(--mute);margin-left:6px}
+@media (hover:hover) and (pointer:fine){.ab small,.mb kbd{display:inline}}
+.ab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.menu{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:8px;max-height:min(60vh,420px);overflow:auto}
+.mb{min-height:40px;text-align:left;padding:0 12px;background:#fff;border:2px solid var(--ink);border-radius:9px;font-weight:700;font-size:14px;white-space:nowrap}
+.mb kbd{margin:0 8px 0 0}
+.mb:hover{background:#ffe9d6}
+</style>
+<div id="act" class="act" hidden><div id="m-em" class="menu" hidden></div><div id="m-ph" class="menu" hidden></div><button id="b-em" class="ab">表情<small>1–4</small></button><button id="b-ph" class="ab">說話<small>T</small></button><button id="b-pu" class="ab">推<small>F</small></button></div>
+<div id="hint" class="hint" hidden></div>
+<style>
+/* ---- 手機介面 ---- */
+#joy{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));width:128px;height:128px;border-radius:50%;background:rgba(29,36,51,.28);border:3px solid rgba(255,255,255,.7);z-index:6;touch-action:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,253,247,.95);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+@media (pointer:coarse){
+  #joy.on{display:block}
+  .hud{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+  .pill{min-height:40px;padding:2px 10px;font-size:13px;gap:6px;white-space:nowrap}.pill b{font-size:15px}.pill #cnt{display:none}
+  body #rtoast{top:max(60px,calc(env(safe-area-inset-top) + 54px))}
+  .hb{min-height:40px;padding:0 12px;font-size:14px}
+  .act{right:max(12px,env(safe-area-inset-right));bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));gap:10px}
+  .ab{min-width:64px;min-height:64px;border-radius:50%;padding:0;font-size:15px}
+  .menu{position:fixed;right:max(90px,calc(env(safe-area-inset-right) + 86px));bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));max-height:60vh}
+  .mb{min-height:46px;font-size:15px}
+  .hint{bottom:auto;top:max(122px,calc(env(safe-area-inset-top) + 116px))}
+  .spec{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait){
+  #scn{place-items:start center}
+  #scn #scwrap{width:100vw;height:100%;aspect-ratio:auto;max-height:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  #scn #scv{width:100vw;height:calc(100vw*9/16);flex:none}
+  #scn #sinv{position:static;max-width:none;justify-content:flex-start;padding:10px 12px 0}
+  #scn .it{min-height:46px;font-size:15px}
+  #scn #sback{top:calc(env(safe-area-inset-top) + 8px)}
+  #scn #ssub{position:static;transform:none;margin:10px 12px 0;max-width:none}
+  #scn #sdlg{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));transform:none;width:auto}
+  #scn #sdt{font-size:17px}#scn .sop{min-height:50px;font-size:16px;flex:1 1 40%}
+  #scn #scwrap #rotate{display:block}
+  body.insc #rtoast{top:calc(100vw*9/16 + env(safe-area-inset-top) + 74px)}
+}
+#scn #rotate{display:none;margin:12px;padding:10px 12px;border-radius:10px;background:#1d2433;color:#adb5bd;font-size:13px;text-align:center}
+</style>
+<div id="joy" aria-hidden="true"><i></i></div>
+<style>
+.spec{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(620px,94vw)}
+.spc{background:#05070b;color:#a5d8ff;border:2px solid #2f6fe4;border-radius:10px;padding:4px 14px;font-weight:900;letter-spacing:.08em;font-size:14px}.spc b{color:#fff;font-size:18px}
+.spb{display:flex;align-items:center;gap:8px;width:100%;background:rgba(5,7,11,.92);color:#fff;border:2px solid #2f6fe4;border-radius:14px;padding:8px}
+.spb button{min-width:48px;min-height:48px;border-radius:10px;border:2px solid #2f6fe4;background:#111827;color:#a5d8ff;font-size:20px;font-weight:900}
+.spi{flex:1;display:flex;flex-direction:column;gap:2px;text-align:center}.spi b{font-size:15px}.spi span{font-size:12.5px;color:#adb5bd}
+.sptag{position:fixed;top:max(64px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);z-index:7;color:#a5d8ff;font:900 13px/1 "Noto Sans TC",sans-serif;letter-spacing:.3em;text-shadow:0 0 8px #2f6fe4}
+#endov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,#0b1020,#000);color:#e9ecef;text-align:center;padding:24px}
+#endov h2{font-family:"DotGothic16","Noto Sans TC",sans-serif;font-size:clamp(28px,6vw,48px);margin:0 0 10px;letter-spacing:.06em}#endov p{max-width:520px;margin:6px auto;color:#adb5bd}
+#endov button{margin-top:18px;min-height:50px;padding:0 22px;border-radius:12px;border:2px solid #a5d8ff;background:transparent;color:#fff;font-weight:900;font-size:16px}
+</style>
+<div id="spec" class="spec" hidden><div class="spc">已離開 <b id="escn">0</b> / 13</div><div class="spb"><button id="spl" aria-label="上一位">◀</button><div class="spi"><b id="spn"></b><span id="sps"></span></div><button id="spr" aria-label="下一位">▶</button></div></div>
+<div id="endov" hidden><div><h2>REAL CITY 已經完全崩解。</h2><p><b id="endn">13</b> 個人離開了。</p><p>沒有人再需要扮演任何角色。</p><button id="endgo">看看外面</button></div></div>
+<style>
+.clk{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:700}
+#scn{position:fixed;inset:0;z-index:20;background:#0b0d12;display:grid;place-items:center}
+#scwrap{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh}
+#scv{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+#sback{position:absolute;left:10px;top:10px;min-height:44px;padding:0 14px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+#sinv{position:absolute;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
+.it{min-height:40px;padding:0 12px;background:var(--paper);border:2px solid var(--ink);border-radius:9px;font-weight:700;font-size:14px}
+.it.on{background:var(--acc);color:#fff}
+#sdlg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(94%,760px);background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:12px 16px}
+#sdw{font-weight:900;font-size:14px;color:var(--acc);margin-bottom:2px}
+#sdt{font-size:16px;line-height:1.6}
+#sdo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-end}
+.sop{min-height:44px;padding:0 16px;background:#fff;border:2px solid var(--ink);border-radius:10px;font-weight:700;font-size:15px}
+.sop:hover{background:#ffe9d6}.sop.next{min-width:56px}
+#ssub{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);max-width:88%;background:rgba(10,12,16,.78);color:#fff;padding:8px 14px;border-radius:8px;font-size:15px;text-align:center;pointer-events:none}
+#rtoast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:45;min-width:240px;max-width:92vw;background:rgba(29,36,51,.95);color:#fff;border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .5s;pointer-events:none}
+#rtoast b{font-size:15px}#rtoast span{font-size:13px;color:#ced4da}
+#rmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(8,10,14,.55);padding:16px}
+.rbox{width:min(440px,100%);max-height:86vh;overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+#rmb{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+#rmc h2{margin:0 0 6px;font-size:22px}#rmc h3{margin:0 0 8px;font-size:18px}#rmc p{margin:6px 0}
+#rmc .fine,#rmc .sub{color:var(--mute);font-size:13px}
+#rmc ul,#rmc ol{margin:8px 0;padding-left:0;list-style:none}#rmc li{padding:6px 8px;border-bottom:1px solid #e9ecef;display:flex;gap:10px}#rmc li b{min-width:92px;font-variant-numeric:tabular-nums}
+#rmc li.dn{color:#adb5bd;text-decoration:line-through}#rmc li.nw{background:#fff3bf;border-radius:6px}
+.phone .rbox,.rmod.phone .rbox{background:#1d2433;color:#fff;border-color:#000}.rmod.phone #rmc li{border-color:#343a40}.rmod.phone #rmc li.nw{background:#343a40}.rmod.phone .sop{color:var(--ink)}.rmod.phone .fine,.rmod.phone .sys,.rmod.phone .st{color:#adb5bd}
+.ph .phd{font-size:12px;color:#adb5bd}.ph .sys{font-style:italic}.sysn p{font-size:15px}
+#rmc .add{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px}#rmc input[type=text],#rmc input:not([type]){min-height:42px;font-size:16px;padding:0 10px;border:2px solid var(--ink);border-radius:8px}
+.slip .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.slip label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px}.slip input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.poster{text-align:center}.poster h2{color:#e03131}.poster ol li{justify-content:center}
+.pc{text-align:center}.pc h2{color:var(--acc);letter-spacing:.08em}.pc .tag{font-weight:900}.bar{height:10px;background:#e9ecef;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.note{background:#fffbe6;border:1px solid #e9d8b6;padding:8px;font-size:13px;font-family:"Comic Sans MS","Noto Sans TC",sans-serif}.note.photo{text-align:center}
+.badge{margin:auto;width:220px;height:130px;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:12px;text-align:center}.badge b{display:block;background:#2f6fe4;color:#fff;margin:-12px -12px 8px;padding:6px;border-radius:6px 6px 0 0}.badge p{margin:2px 0}.badge small{color:var(--mute)}.badge.blank{background:#f8f9fa}
+.book p{font-size:15px}
+</style>
+<div id="scn" hidden><div id="scwrap"><canvas id="scv"></canvas><button id="sback" hidden>返回</button><div id="sinv"></div><div id="ssub" hidden></div>
+<div id="rotate">把手機橫過來，畫面會更大。</div><div id="sdlg" hidden><div id="sdw"></div><div id="sdt"></div><div id="sdo"></div></div></div></div>
+<div id="rtoast" hidden></div>
+<div id="rmod" class="rmod" hidden><div class="rbox"><div id="rmc"></div><div id="rmb"></div></div></div>
+
+
+<script defer src="real-city-draft-game.js"></script>
+
+<style>
+@media (max-height:500px){
+  .cr{place-items:start center;padding:8px}.card{padding:12px 16px}.cr h1{font-size:28px}.cr .sub{display:none}
+  .grid{grid-template-columns:140px minmax(0,1fr);gap:14px;margin-top:6px}.stage{min-height:0;height:calc(100vh - 90px);max-height:260px}
+  #pv{width:80px;height:120px}.pad{top:calc(50% + 52px);width:56px;height:14px}
+  .grp{margin-bottom:6px}.cr h2{margin-bottom:3px}.ob{min-height:36px;padding:0 10px;font-size:14px}.go{min-height:42px;font-size:16px;margin-top:2px}.msg{margin-top:4px}
+  .rbox{width:min(760px,100%);max-height:94vh;padding:12px 16px}#rmb{position:sticky;bottom:-12px;background:inherit;margin:8px -16px -12px;padding:8px 16px 12px}
+  #rmc ul,#rmc ol{columns:2;column-gap:16px}#rmc li{padding:3px 6px;break-inside:avoid}#rmc h2{font-size:19px}#rmc h3{font-size:16px}#rmc p{margin:4px 0}
+  #sdlg{padding:8px 12px;bottom:8px}#sdt{font-size:14px;line-height:1.5}#sdo{margin-top:6px}.sop{min-height:38px;font-size:14px}
+  .sp{top:58px;max-height:calc(100vh - 66px)}
+}
+#rotov{display:none;position:fixed;inset:0;z-index:200;background:#0b0d12;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#rotov i{display:block;width:54px;height:92px;border:4px solid #fff;border-radius:12px;animation:rotph 2s ease-in-out infinite}
+#rotov b{font-size:20px}#rotov span{color:#adb5bd;font-size:14px}
+@keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rotov{display:flex}}
+</style>
+<div id="rotov"><i></i><b>請把手機轉成橫向</b><span>REAL CITY 需要橫向畫面才能遊玩</span></div>
+</body>
+</html>
