@@ -15,9 +15,10 @@ const server=createServer((req,res)=>{
   const f=resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));
   if(!f.startsWith(root+sep))throw Error('Unsafe path');
   const type=f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html';
+  const bytes=readFileSync(f);
   res.writeHead(200,{'Content-Type':type+';charset=utf-8','Cache-Control':'no-store'});
-  res.end(readFileSync(f));
- }catch(e){res.writeHead(404);res.end('Not found')}
+  res.end(bytes);
+ }catch(e){if(!res.headersSent)res.writeHead(404);res.end('Not found')}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const httpPort=server.address().port;
