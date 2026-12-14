@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const src=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const main=src('index.html'),redirect=src('real-city/index.html');
+const main=src('index.html'),redirect=src('real-city/index.html'),doubleExtension=src('free-city/index.html.html');
 const html=src('free-city/index.html'),game=src('free-city/real-city-draft-game.js');
 const archived=src('archive/real-city-user-draft-20261214.html');
 const previous=src('archive/free-city-before-draft-firebase.html');
@@ -9,6 +9,7 @@ assert(archived.startsWith('<!DOCTYPE html>')&&archived.includes('REAL CITY å·²ç
 assert(previous.includes('world-life.js')&&previous.includes('firebase-config.js'),'Previous stable version backup missing');
 assert(main.includes('free-city/'),'Repository root must use the single world');
 assert(redirect.includes('../free-city/'),'Previous REAL CITY route must use the same world');
+assert(doubleExtension.includes('location.replace(\'./\')'),'Old uploaded .html.html route must redirect to the one world');
 assert(!html.includes('id="lifeFrame"')&&!html.includes('life-bridge.js'),'Do not reintroduce a second game site');
 assert(html.includes('real-city-draft-game.js'),'The uploaded game must be the active main game, not a dormant backup');
 assert(!html.includes('src="world-life.js"'),'Do not activate the competing legacy story engine alongside the new one');
