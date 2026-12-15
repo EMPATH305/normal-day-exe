@@ -24,12 +24,12 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const httpPort=server.address().port;
 const dir=mkdtempSync(join(tmpdir(),'real-city-phone-'));
 const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run',
- '--no-default-browser-check','--remote-allow-origins=*','--remote-debugging-port=0',
+ '--no-default-browser-check','--disable-dev-shm-usage','--remote-allow-origins=*','--remote-debugging-port=0',
  '--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
 let ws;
 try{
  let port;
- for(let i=0;i<100;i++){
+ for(let i=0;i<300;i++){
   if(proc.exitCode!==null)throw Error('Chrome exited before debugging became available');
   try{port=Number(readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch{}
   await sleep(100);
