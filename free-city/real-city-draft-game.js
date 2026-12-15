@@ -581,7 +581,7 @@ const me={pp:(()=>{try{return Math.min(3,Math.max(0,+localStorage.getItem('realc
 let inWorld=false,creatorOpen=true,target=null,stuck=0,pressing=false;
 const keys=new Set();
 const KM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
-addEventListener('keydown',e=>{if(creatorOpen||sceneOpen)return;if(KM[e.code]){keys.add(e.code);e.preventDefault()}});
+addEventListener('keydown',e=>{if(creatorOpen||sceneOpen||!$('rmod').hidden)return;if(KM[e.code]){keys.add(e.code);e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{keys.clear();pressing=false;target=null});
 const toWorld=e=>({x:e.clientX/z+camX,y:e.clientY/z+camY});
