@@ -131,6 +131,20 @@ try{
   assert(modal.font>=16,'Phone text too small');
  }
  await evaluate("document.getElementById('rmod').hidden=true");
+ // Projector entry should skip the avatar and story, and the ending preview is local.
+ await phone(844,390);
+ await send('Page.navigate',{url:'http://127.0.0.1:'+httpPort+'/free-city/?view=observer'});
+ let observerReady=false;
+ for(let i=0;i<70;i++){await sleep(100);observerReady=await evaluate("!!document.getElementById('observerEndingLabel')");if(observerReady)break}
+ assert(observerReady,'Observer did not initialize');
+ assert(await evaluate("document.getElementById('cr').hidden&&!document.getElementById('spec').hidden&&document.getElementById('act').hidden&&document.getElementById('phn').hidden"),'Observer must skip player setup and hide actions');
+ await evaluate("document.querySelector('#spec > div:first-child button').click()");
+ await sleep(250);
+ assert(await evaluate("!document.getElementById('endov').hidden&&!document.getElementById('observerEndingLabel').hidden"),'Local simulated ending should be explicitly labeled');
+ await evaluate("document.getElementById('endgo').click()");
+ await evaluate("document.querySelector('#spec > div:first-child button').click()");
+ await sleep(250);
+ assert(await evaluate("document.getElementById('endov').hidden"),'Observer must return to live mode');
  console.log('PASS: actual Chrome mobile portrait '+portraitScene.video.width.toFixed(0)+'px and landscape '+landscape.video.width.toFixed(0)+'px; touch controls and dialogs do not block play.');
 }finally{
  try{ws?.close()}catch{}
