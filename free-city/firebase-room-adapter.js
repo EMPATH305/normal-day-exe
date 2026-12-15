@@ -69,6 +69,8 @@ function announceEscape(){
 }
 const now=()=>Date.now()+serverOffset;
 function connection(v){state.connected=!!v;for(const cb of conListeners)try{cb(state.connected)}catch(e){console.error(e)}}
+let peerFlush=null;
+function queuePeers(){if(peerFlush!==null)return;peerFlush=setTimeout(()=>{peerFlush=null;renderPeers()},50)}
 function renderPeers(){
  const list=[{peer:session,sameTab:true,kind:'viewer',presence:null}];
  for(const [key,p]of peers)if(key!==session&&p&&validLook(p.lk)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.t>now()-45000)
@@ -124,10 +126,19 @@ function sanitize(p){
 const basic=p=>({uid:p.uid,lk:p.lk,x:p.x,y:p.y,d:p.d,z:p.z,r:p.r,k:p.k,h:p.h});
 const compatible=p=>{const q={...p};for(const k of ['pid','eg','ec'])delete q[k];return q};
 const existing=p=>{const q=compatible(p);for(const k of ['esc','st','ro','np','rg','fx','gp','sc','pp','tl'])delete q[k];return q};
+let writing=false,pending=null,latest=null;
 async function write(p){
+ latest=p;
  if(!me||!authUid||!state.connected)return;
- const data=sanitize(p);announceStatus(p);if(data.esc)announceEscape();
- announceLedger(p);
+ // Publish discrete status/departure records even when movement writes are coalesced.
+ announceStatus(p);if(p.esc)announceEscape();announceLedger(p);
+ pending=p;if(writing)return;
+ writing=true;
+ try{while(pending&&state.connected){const next=pending;pending=null;await writeSnapshot(next)}}finally{writing=false}
+}
+async function writeSnapshot(p){
+ if(!me||!authUid||!state.connected)return;
+ const data=sanitize(p);
  const candidates=[['extended',data],['compatible',compatible(data)],['existing',existing(data)],['basic',basic(data)]];
  const start=Math.max(0,candidates.findIndex(([name])=>name===mode));
  for(let i=start;i<candidates.length;i++){
@@ -163,9 +174,9 @@ async function use(name){
    },setError);
    me=players.child(session);state.ready=true;
    database.ref('.info/serverTimeOffset').on('value',s=>{serverOffset=Number(s.val())||0});
-   players.on('child_added',s=>{peers.set(s.key,s.val());renderPeers()},setError);
-   players.on('child_changed',s=>{peers.set(s.key,s.val());renderPeers()},setError);
-   players.on('child_removed',s=>{peers.delete(s.key);renderPeers()},setError);
+   players.on('child_added',s=>{if(s.key!==session){peers.set(s.key,s.val());queuePeers()}},setError);
+   players.on('child_changed',s=>{if(s.key!==session){peers.set(s.key,s.val());queuePeers()}},setError);
+   players.on('child_removed',s=>{if(s.key!==session){peers.delete(s.key);queuePeers()}},setError);
    database.ref('.info/connected').on('value',async snap=>{
     if(!snap.val()){connection(false);return}
     try{
@@ -176,9 +187,11 @@ async function use(name){
       const placeholder={uid:authUid,lk:[0,0,0],x:0,y:0,d:0,t:firebase.database.ServerValue.TIMESTAMP};
       await me.set(placeholder);await me.onDisconnect().remove();await me.remove();
      }
-     mode='extended';state.mode=mode;state.error=null;connection(true)
+     mode='extended';state.mode=mode;state.error=null;connection(true);if(latest)write(latest)
     }catch(e){setError(e);connection(false)}
    });
+   // Heartbeat maintains stationary presence and retries the most recent state.
+   setInterval(()=>{if(latest&&state.connected&&!writing)write(latest)},15000);
    addEventListener('pagehide',()=>{if(me)me.remove().catch(()=>{})});
    setInterval(()=>{for(const [key,p]of peers)if(key!==session&&(!p||p.t<now()-45000))peers.delete(key);renderPeers()},5000);
    return{
