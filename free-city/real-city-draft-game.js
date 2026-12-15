@@ -435,9 +435,9 @@ function doorCheck(vx,vy){
   return false;
 }
 function drawDoorTags(){
-  if(!inWorld||me.esc)return;const tag=(x,y,s)=>{s=tr(s);ctx.font='700 11px "Noto Sans TC",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(29,36,51,.88)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,18);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,Math.round(x),Math.round(y))};
+  if(!inWorld||me.esc)return;const tag=(x,y,s)=>{s=tr(s);ctx.font=matchMedia('(pointer:coarse)').matches?'700 14px "Noto Sans TC",sans-serif':'700 11px "Noto Sans TC",sans-serif';const w=ctx.measureText(s).width+14;ctx.fillStyle='rgba(29,36,51,.88)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,18);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,Math.round(x),Math.round(y))};
   if(me.room>=0){const Q=ROOMS[me.room];if(Q.oth)return;if(Math.abs(me.x-Q.doorX)<60&&me.y>Q.exitY-70)tag(Q.doorX,Q.exitY+22,'▼ '+IN.exit);if(Q.type==='court')for(const st of STALLS){const sx=(Q.x0+st.x)*T;if(Math.abs(me.x-sx)<40&&me.y<(Q.y0+5)*T)tag(sx,(Q.y0+3)*T+20,'▲ '+st.n)}return}
-  for(const Q of ROOMS){const d=doorOf(Q.b);if(Math.hypot(me.x-d.x,me.y-d.y)<64)tag(d.x,d.y-40,'▲ '+IN.enter)}
+  for(const Q of ROOMS){const d=doorOf(Q.b);if(Math.hypot(me.x-d.x,me.y-d.y)<(matchMedia('(pointer:coarse)').matches?96:64))tag(d.x,d.y-40,'▲ '+IN.enter)}
 }
 function gasProps(E,inV){
   for(const px of[50.9,52.9]){const X=px*T,Y=16*T;if(inV(X,Y))E.push({y:Y+14,draw:()=>{const R=(a,b,c,d,col)=>{ctx.fillStyle=col;ctx.fillRect(a,b,c,d)};R(X-9,Y-12,18,26,'#d9433b');R(X-6,Y-8,12,8,'#bfe6ff');R(X-6,Y+3,12,3,'#ffd43b');R(X+9,Y-2,3,12,'#222');R(X-9,Y-12,18,3,'#a8322b')}})}
@@ -1223,19 +1223,19 @@ function sceneTick(dt){
 }
 function scenePt(e){const r=scv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*SW,y:(e.clientY-r.top)/r.height*SH}}
 scv.addEventListener('pointerdown',e=>{
-  if(!S||dlgOpen()||S.warp)return;const p=scenePt(e);ptr={...p,down:true,sx:p.x,sy:p.y};try{scv.setPointerCapture(e.pointerId)}catch(_){}
+  if(!S||dlgOpen()||S.warp||ptr.down)return;const p=scenePt(e);ptr={...p,down:true,sx:p.x,sy:p.y,pid:e.pointerId,touch:e.pointerType!=='mouse'};try{scv.setPointerCapture(e.pointerId)}catch(_){}
   if(S.mode){MODES[S.mode].down&&MODES[S.mode].down(S,p);return}
   const D=SCX[S.id],hs=(typeof D.hot==='function'?D.hot(S):D.hot)||[];
   for(let i=hs.length-1;i>=0;i--){const h=hs[i];if(h.when&&!h.when(S))continue;if(!inR(p,h))continue;
     if(held){if(h.use&&h.use[held]){const k=held;held=null;invRender();h.use[k](S)}else{held=null;invRender()}return}
     SFX.click();h.f&&h.f(S);return}
   // 手指點歪一點也算：找最近的可點物件（10 像素內）
-  if(e.pointerType!=='mouse'){let best=null,bd=10;for(const h of hs){if(h.when&&!h.when(S))continue;const dx=Math.max(h.x-p.x,0,p.x-(h.x+h.w)),dy=Math.max(h.y-p.y,0,p.y-(h.y+h.h)),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=h}}
+  if(e.pointerType!=='mouse'){let best=null,bd=Math.max(10,Math.min(16,22*SW/scv.getBoundingClientRect().width));for(const h of hs){if(h.when&&!h.when(S))continue;if(held&&!(h.use&&h.use[held]))continue;const dx=Math.max(h.x-p.x,0,p.x-(h.x+h.w)),dy=Math.max(h.y-p.y,0,p.y-(h.y+h.h)),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=h}}
     if(best){if(held){if(best.use&&best.use[held]){const k=held;held=null;invRender();best.use[k](S)}else{held=null;invRender()}return}SFX.click();best.f&&best.f(S);return}}
   if(held){held=null;invRender()}
 });
-scv.addEventListener('pointermove',e=>{const p=scenePt(e);ptr.x=p.x;ptr.y=p.y;if(S&&S.mode&&ptr.down)MODES[S.mode].drag&&MODES[S.mode].drag(S,p)});
-const pup=()=>{if(!ptr.down)return;ptr.down=false;if(S&&S.mode&&MODES[S.mode]?.up)MODES[S.mode].up(S)};scv.addEventListener('pointerup',pup);scv.addEventListener('pointercancel',pup);scv.addEventListener('lostpointercapture',pup);addEventListener('blur',()=>{ptr.down=false});
+scv.addEventListener('pointermove',e=>{if(ptr.down&&e.pointerId!==ptr.pid)return;const p=scenePt(e);ptr.x=p.x;ptr.y=p.y;if(S&&S.mode&&ptr.down)MODES[S.mode].drag&&MODES[S.mode].drag(S,p)});
+const pup=e=>{if(!ptr.down||e.pointerId!==ptr.pid)return;ptr.down=false;if(S&&S.mode&&MODES[S.mode]?.up)MODES[S.mode].up(S)};scv.addEventListener('pointerup',pup);scv.addEventListener('pointercancel',pup);scv.addEventListener('lostpointercapture',pup);addEventListener('blur',()=>{ptr.down=false});
 $('sinv').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!S||dlgOpen())return;const k=b.dataset.k;SFX.click();
   if(k==='card'){held=held===k?null:k;invRender();if(held&&!S.cardSeen){S.cardSeen=1;cardModal()}return}
   if(k==='badge'||k==='blank'){if(held===k){held=null}else{held=k}invRender();if(held===k&&k==='badge'&&!S.badgeSeen){S.badgeSeen=1;badgeCard()}return}
@@ -1568,7 +1568,7 @@ MODES.book={
     TX(`${S.pg+1} / ${PAGES.length}`,160,164,4,'#adb5bd',null,500);TX('◀',78,90,8,'#ced4da');TX('▶',242,90,8,'#ced4da');
     for(const b of S.bits)R(b.x,b.y,3,2,'#fff');
   },
-  down(S,p){S.tstart=p.x>214?p.x:null;S.tp=0},
+  down(S,p){S.tstart=p.x>(ptr.touch?202:214)?p.x:null;S.tp=0},
   drag(S,p){if(S.tstart!=null){S.tp=Math.max(0,Math.min(1,(S.tstart-p.x)/120));if(Math.random()<.25)SFX.rub()}},
   up(S){
     if(S.tstart!=null&&S.tp>.7){SFX.tear();S.torn++;for(let i=0;i<8;i++)S.bits.push({x:60+Math.random()*200,y:150+Math.random()*25});S.pg=Math.min(PAGES.length-1,S.pg+1);
@@ -1738,7 +1738,7 @@ MODES.badge={
     R(110,80,100,56,'#fff');R(110,80,100,10,'#2f6fe4');const a=Math.max(0,1-(S.wear||0));g.globalAlpha=a;TX('REAL CITY FOOD SERVICE',160,85,4.5,'#fff');TX('職稱：餐飲工作者',160,99,5.5,'#1d2433');TX('員工編號：RC-0830',160,110,5.5,'#1d2433');TX('狀態：工作中',160,121,5.5,'#1d2433');TX('您的身分，就是您的使命。',160,131,3.6,'#868e96',null,500);g.globalAlpha=1;
     if(S.wear>=1){g.globalAlpha=1;R(110,80,100,10,'#dee2e6')}
   },
-  down(S,p){if(Math.hypot(p.x-160,p.y-30)<12){S.water=!S.water;SFX.water(S.water)}S.lp={...p}},
+  down(S,p){if(Math.hypot(p.x-160,p.y-30)<(ptr.touch?19:12)){S.water=!S.water;SFX.water(S.water)}S.lp={...p}},
   drag(S,p){if(!S.water||S.wear>=1)return;if(p.x>110&&p.x<210&&p.y>80&&p.y<136){const d=Math.hypot(p.x-S.lp.x,p.y-S.lp.y);S.wear=(S.wear||0)+d*.0035;if(Math.random()<.3)SFX.rub();if(S.wear>=1){S.wear=1;RC.broken.job=true;delInv('badge');addInv('blank');rcSave();setTimeout(()=>{if(S){S.mode=null;S.water=false}},1200)}}S.lp={...p}}
 };
 
