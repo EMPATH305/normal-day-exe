@@ -10,8 +10,8 @@
  const key='realcity-touch-guide-20261214';
  const lang=()=>{try{return localStorage.getItem('realcity-lang')==='en'?'en':'zh'}catch{return 'zh'}};
  const strings={
-  zh:{title:'手機操作指南',move:'左下角搖桿移動角色，也能點擊地面前進。',action:'走到建築入口進入；右側按鈕可以互動、說話與表情。',rotate:'直向和橫向都能玩；橫向看得到更寬的城市。',done:'開始探索',open:'手機操作說明'},
-  en:{title:'Mobile controls',move:'Use the bottom-left joystick or tap the ground to move.',action:'Walk into a doorway to enter. Use the right-hand buttons to interact, speak and emote.',rotate:'Portrait and landscape both work. Landscape shows more of the city.',done:'Start exploring',open:'Mobile controls'}
+  zh:{title:'手機操作指南',move:'左下角搖桿移動角色，也能點擊地面前進。',action:'走到建築門口，朝入口方向移動。室內可點擊或拖曽物件；不一定要照著日程走。',rotate:'直向和橫向都能玩；橫向看得到更寬的城市。',done:'開始探索',open:'手機操作說明'},
+  en:{title:'Mobile controls',move:'Use the bottom-left joystick or tap the ground to move.',action:'Walk toward a building doorway to enter. Tap or drag objects indoors. You do not have to follow the schedule.',rotate:'Portrait and landscape both work. Landscape shows more of the city.',done:'Start exploring',open:'Mobile controls'}
  };
  const render=()=>{
   const t=strings[lang()];
