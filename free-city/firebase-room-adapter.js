@@ -6,6 +6,7 @@
 (() => {
 'use strict';
 const config=window.FREE_CITY_FIREBASE||{};
+const observer=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='observer';
 const cfg=config.config||{},id=config.room||'classroom-test';
 const enabled=typeof firebase!=='undefined'&&!!cfg.apiKey&&!!cfg.databaseURL&&/^[a-z0-9-]{3,32}$/.test(id);
 const state=window.REAL_CITY_FIREBASE_STATE={ready:false,connected:false,error:!enabled&&(cfg.apiKey&&cfg.databaseURL)?'Firebase SDK unavailable or room ID invalid':null,room:id,uid:null,mode:'extended'};
@@ -128,6 +129,7 @@ const compatible=p=>{const q={...p};for(const k of ['pid','eg','ec'])delete q[k]
 const existing=p=>{const q=compatible(p);for(const k of ['esc','st','ro','np','rg','fx','gp','sc','pp','tl'])delete q[k];return q};
 let writing=false,pending=null,latest=null;
 async function write(p){
+ if(observer)return;
  latest=p;
  if(!me||!authUid||!state.connected)return;
  // Publish discrete status/departure records even when movement writes are coalesced.
@@ -179,6 +181,7 @@ async function use(name){
    players.on('child_removed',s=>{if(s.key!==session){peers.delete(s.key);queuePeers()}},setError);
    database.ref('.info/connected').on('value',async snap=>{
     if(!snap.val()){connection(false);return}
+    if(observer){connection(true);return}
     try{
      // In older rules, deleting a non-existent entry may not be authorized.
      try{await me.onDisconnect().remove()}
@@ -192,7 +195,7 @@ async function use(name){
    });
    // Heartbeat maintains stationary presence and retries the most recent state.
    setInterval(()=>{if(latest&&state.connected&&!writing)write(latest)},15000);
-   addEventListener('pagehide',()=>{if(me)me.remove().catch(()=>{})});
+   addEventListener('pagehide',()=>{if(!observer&&me)me.remove().catch(()=>{})});
    setInterval(()=>{for(const [key,p]of peers)if(key!==session&&(!p||p.t<now()-45000))peers.delete(key);renderPeers()},5000);
    return{
     onConnection:(cb,err)=>{if(typeof cb==='function'){conListeners.add(cb);cb(state.connected)}},
