@@ -85,7 +85,7 @@ function renderPeers(){
    }});
  // The classroom has a soft 30-person visual cap; authentication/security
  // limits must be enforced server-side if this becomes a public event.
- const payload={peers:list.slice(0,30)};
+ const payload={peers:list.slice(0,observer?31:30)};
  for(const cb of peerListeners)try{cb(payload)}catch(e){console.error(e)}
 }
 function isDenied(e){return /permission[-_ ]denied/i.test(String(e?.code||e?.message||e||''))}
