@@ -2001,7 +2001,7 @@ function collapseTick(dt,now){
   if(me.esc&&now-specLT>500){specLT=now;specLabel()}
   {const sv=cSev();if(sv>0&&AC&&!muted&&ready('drone',3.5,now/1000)){CUR='amb';tone(55+sv*26,3.6,'sawtooth',.045*sv);if(sv>.3&&Math.random()<sv*.5)SFX.glitch()}}
   if(L<ESC_MAX&&endShown&&escCount()<ESC_MAX){endShown=false;$('endov').hidden=true}
-  if(L>=ESC_MAX&&!endShown&&inWorld){endShown=true;$('endov').hidden=false;$('endn').textContent=ESC_MAX}
+  if(L>=ESC_MAX&&!endShown&&inWorld){endShown=true;$('endov').hidden=false;$('endn').textContent=ESC_MAX;if(PROJECTOR){const mark=$('observerEndingLabel');if(mark){mark.hidden=!projectorPreview;mark.textContent='結局模擬 · SIMULATION · 僅此投影畫面'}}}
 }
 // 崩解程度：第 6 人離開才開始出現痕跡，第 12 人時畫面中央仍看得到
 const cSev=()=>Math.max(0,Math.min(1,(collapseL-5)/7));
@@ -2191,7 +2191,7 @@ if(PROJECTOR){
   const label=document.createElement('span');label.textContent='OBSERVER · LIVE';label.style.cssText='background:#111827;color:#a5d8ff;padding:8px;border:2px solid #2f6fe4;border-radius:8px;font-weight:bold';
   const b=document.createElement('button');b.type='button';b.textContent='預覽結局（僅本機）';b.style.cssText='background:#111827;color:#fff;padding:10px;border:2px solid #2f6fe4;border-radius:8px;cursor:pointer';
   b.onclick=()=>{projectorPreview=!projectorPreview;endShown=false;$('endov').hidden=true;label.textContent=projectorPreview?'OBSERVER · SIMULATION':'OBSERVER · LIVE';b.textContent=projectorPreview?'返回即時觀察':'預覽結局（僅本機）';specLabel()};
-  panel.append(label,b);$('spec').prepend(panel);hud();
+  panel.append(label,b);$('spec').prepend(panel);const mark=document.createElement('p');mark.id='observerEndingLabel';mark.hidden=true;mark.style.cssText='color:#a5d8ff;font-size:16px;font-weight:bold';$('endgo').before(mark);hud();
 }
 requestAnimationFrame(loop);
 {const TRO=new WeakMap();
