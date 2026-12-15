@@ -578,6 +578,8 @@ rs();
 let look=[0,0,0];
 try{const s=JSON.parse(localStorage.getItem('fc-look')||'null');if(Array.isArray(s)&&s.length==3&&s[0]>=0&&s[0]<=1&&s[1]>=0&&s[1]<=2&&s[2]>=0&&s[2]<=2)look=s.map(v=>v|0)}catch(e){}
 const me={pp:(()=>{try{return Math.min(3,Math.max(0,+localStorage.getItem('realcity-poop')||0))}catch(e){return 0}})(),lk:[...look],x:0,y:0,d:0,m:0,walk:0,hurt:0,hurtT:0,fe:0,feT:0,anger:0,angerT:0,em:0,es:0,emT:0,ph:-1,ps:0,phT:0,pu:null,shove:null,room:-1};
+const PROJECTOR=new URLSearchParams(location.search).get('view')==='observer';
+let projectorPreview=false;
 let inWorld=false,creatorOpen=true,target=null,stuck=0,pressing=false;
 const keys=new Set();
 const KM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
@@ -605,9 +607,9 @@ function onPeers(ch){
   hud();
 }
 function hud(){
-  const n=R.size+(inWorld?1:0);
+  const n=R.size+(inWorld&&!PROJECTOR?1:0);
   $('dot').classList.toggle('on',connected);
-  let lf=me.esc&&inWorld?1:0;for(const r of R.values())if(r.esc)lf++;
+  let lf=me.esc&&inWorld&&!PROJECTOR?1:0;for(const r of R.values())if(r.esc)lf++;
   const net=window.REAL_CITY_FIREBASE_STATE,departed=typeof escCount==='function'?escCount():lf;
   const full=net?.error?'連線異常 · 可單人遊玩':room?(connected?`線上 ${n} / ${CAP}（城市 ${n-lf}・累計離開 ${departed}）`:'連線中…'):'單人模式';
   const phone=matchMedia('(pointer:coarse)').matches;
@@ -624,7 +626,7 @@ function hud(){
 })();
 let lastKey='',lastSent=0;
 function sendPresence(now){
-  if(!room||!inWorld||now-lastSent<200)return;
+  if(PROJECTOR||!room||!inWorld||now-lastSent<200)return;
   const p={lk:me.lk,x:Math.round(me.x),y:Math.round(me.y),d:me.d,z:me.ko?Math.round(me.ko.z):0,r:me.ko?Math.round(me.ko.rot*100)/100:0,k:me.ko&&me.ko.ph==='down'?1:0,h:me.hurt,fe:me.fe|0,pa:pigAtk?1:0,pp:me.pp|0,em:me.em|0,es:me.es|0,ph:me.ph,ps:me.ps|0,pu:me.pu,np:me.np,rg:me.rpg|0,pid:PID,eg:EG,ec:escPack(),ro:RC.role||'',tl:testL==null?-1:testL,fx:me.fx,gp:me.gp,esc:me.esc?1:0,sc:sceneOpen?RCX.curScene():'',st:RC?RC.stage:0},k=JSON.stringify(p);
   if(k===lastKey)return;lastKey=k;lastSent=now;room.presence(p).catch(()=>{});
 }
@@ -1963,15 +1965,15 @@ let testL=(()=>{const m=/^#collapse-(\d+)$/.exec(location.hash);return m?Math.mi
 const SCN_NAME={apt:'REAL 公寓',office:'REAL 企業',dorm:'宿舍',bfast:'美食街・早餐攤',stall:'美食街・攤販',class:'REAL 大學・教室',store:'便利商店',job:'REAL 餐飲',other:'THE OTHER SIDE',campus:'校園'};
 // 展示測試的人數會同步給所有玩家：取場上任何人設定的最大值
 function sharedTL(){let m=testL==null?-1:testL;for(const r of R.values())if(Number.isInteger(r.tl)&&r.tl>m)m=r.tl;return m}
-function effL(){const s=sharedTL();return s>=0?Math.min(ESC_MAX,s):Math.min(ESC_MAX,escCount())}
+function effL(){if(PROJECTOR)return projectorPreview?ESC_MAX:escCount();const s=sharedTL();return s>=0?Math.min(ESC_MAX,s):Math.min(ESC_MAX,escCount())}
 const PID=(()=>{try{let v=localStorage.getItem('realcity-pid');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('realcity-pid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
 let EG=(()=>{try{return+localStorage.getItem('realcity-eg')||0}catch(e){return 0}})();
 const ESCM=new Map();try{const o=JSON.parse(localStorage.getItem('realcity-escm')||'{}');for(const k in o)if(Number.isFinite(o[k]))ESCM.set(k,o[k])}catch(e){}
-function escSave(){try{localStorage.setItem('realcity-escm',JSON.stringify(Object.fromEntries(ESCM)));localStorage.setItem('realcity-eg',String(EG))}catch(e){}}
+function escSave(){if(PROJECTOR)return;try{localStorage.setItem('realcity-escm',JSON.stringify(Object.fromEntries(ESCM)));localStorage.setItem('realcity-eg',String(EG))}catch(e){}}
 function escPrune(){const lim=Date.now()-3*3600e3;for(const[k,v]of ESCM)if(v<lim)ESCM.delete(k)}
 function escMark(pid,t){if(typeof pid!=='string'||!pid||pid.length>12||!Number.isFinite(t)||t>Date.now()+6e5)return false;const o=ESCM.get(pid);if(o!=null&&o>=t)return false;if(o==null&&ESCM.size>=60)return false;ESCM.set(pid,t);return true}
 function escPack(){return[...ESCM].sort((a,b)=>b[1]-a[1]).slice(0,30)}
-function escNewGen(g){EG=g;ESCM.clear();if(me.esc)ESCM.set(PID,Date.now());escSave();lastKey='';hud()}
+function escNewGen(g){EG=g;ESCM.clear();if(me.esc&&!PROJECTOR)ESCM.set(PID,Date.now());escSave();lastKey='';hud()}
 function escRemote(r,s){
   if(Number.isFinite(s.eg)&&s.eg>EG&&s.eg<=Date.now()+6e5)escNewGen(s.eg);
   if(Number.isFinite(s.eg)&&s.eg<EG)return;
@@ -1980,16 +1982,16 @@ function escRemote(r,s){
   if(ch){escSave();lastKey='';hud()}}
 // Cloud incident replay can restore departed players even if the original client disconnected.
 addEventListener('realcity:esc-sync',e=>{try{escRemote(null,e.detail||{})}catch(err){console.warn('REAL CITY escape sync:',err)}});
-function escCount(){escPrune();if(me.esc&&!ESCM.has(PID)){ESCM.set(PID,Date.now());escSave();lastKey=''}return Math.min(ESC_MAX,ESCM.size)}
+function escCount(){escPrune();if(me.esc&&!PROJECTOR&&!ESCM.has(PID)){ESCM.set(PID,Date.now());escSave();lastKey=''}return Math.min(ESC_MAX,ESCM.size)}
 function enterSpectate(){me.esc=1;setTimeout(()=>{escCount();hud()},0);target=null;pressing=false;keys.clear();closeMenus();$('act').hidden=true;$('phn').hidden=true;$('spec').hidden=false;lastKey='';specPick(0)}
-function specList(){const a=[];for(const r of R.values())if(!r.esc&&r.lk)a.push(r);return a}
+function specList(){const a=[];for(const r of R.values())if(!r.esc&&r.lk&&(!PROJECTOR||(!r.sc&&r.y<SEA_Y-80)))a.push(r);return a}
 function specPick(d){const L=specList();const n=L.length||NPC.length;specI=((specI+d)%n+n)%n;specLabel()}
 function specTarget(){const L=specList();if(L.length){const r=L[specI%L.length];return{x:r.x,y:r.y,r,i:specI%L.length,n:L.length}}const n=NPC[specI%NPC.length],s=npcNow(n,curT);return{x:s.x,y:s.y,npc:1}}
 function specLabel(){const tg=specTarget();
-  if(tg.npc){$('spn').textContent='這個世界裡已經沒有其他玩家了';$('sps').textContent='你正在看一位 NPC。它不知道你在看它。'}
+  if(tg.npc){$('spn').textContent=PROJECTOR?'投影觀察模式 · 城市 NPC':'這個世界裡已經沒有其他玩家了';$('sps').textContent='你正在看一位 NPC。它不知道你在看它。'}
   else{const r=tg.r,O=OUT[r.lk[0]][r.lk[2]],H=HAIR[r.lk[0]][r.lk[1]];$('spn').textContent=`玩家 ${tg.i+1} / ${tg.n}　${O.n}・${H.n}`;
     const stg=(r.ro==='work'?RCX.STG_W:RCX.STG_S)[r.st];$('sps').textContent=(r.sc?`正在第一人稱場景：${SCN_NAME[r.sc]||r.sc}`:r.y>WH?'在室內走動':'在街上走動')+(stg?`　｜　手機上的下一項：${stg.t} ${stg.n}`:'　｜　行程已全部完成')}
-  $('escn').textContent=effL();
+  $('escn').textContent=effL();if(PROJECTOR){$('sps').textContent=projectorPreview?'結局模擬 · 僅此畫面':'即時觀察 · 不計入玩家或破關人數';}
 }
 $('spl').addEventListener('click',()=>{SFX.click();specPick(-1)});$('spr').addEventListener('click',()=>{SFX.click();specPick(1)});
 addEventListener('keydown',e=>{if(!me.esc)return;if(e.code==='ArrowLeft'){specPick(-1);e.preventDefault()}if(e.code==='ArrowRight'){specPick(1);e.preventDefault()}});
@@ -1999,7 +2001,7 @@ function collapseTick(dt,now){
   if(me.esc&&now-specLT>500){specLT=now;specLabel()}
   {const sv=cSev();if(sv>0&&AC&&!muted&&ready('drone',3.5,now/1000)){CUR='amb';tone(55+sv*26,3.6,'sawtooth',.045*sv);if(sv>.3&&Math.random()<sv*.5)SFX.glitch()}}
   if(L<ESC_MAX&&endShown&&escCount()<ESC_MAX){endShown=false;$('endov').hidden=true}
-  if(L>=ESC_MAX&&!endShown&&inWorld){endShown=true;$('endov').hidden=false;$('endn').textContent=ESC_MAX}
+  if(L>=ESC_MAX&&!endShown&&inWorld){endShown=true;$('endov').hidden=false;$('endn').textContent=ESC_MAX;if(PROJECTOR){const mark=$('observerEndingLabel');if(mark){mark.hidden=!projectorPreview;mark.textContent='結局模擬 · SIMULATION · 僅此投影畫面'}}}
 }
 // 崩解程度：第 6 人離開才開始出現痕跡，第 12 人時畫面中央仍看得到
 const cSev=()=>Math.max(0,Math.min(1,(collapseL-5)/7));
@@ -2180,6 +2182,16 @@ function loop(now){
   if(fade>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(8,10,14,'+fade.toFixed(2)+')';ctx.fillRect(0,0,cv.width,cv.height);fade=Math.max(0,fade-dt*3)}
   if(creatorOpen){const d=[0,2,3,1][Math.floor(t/1.4)%4];pv.clearRect(0,0,16,24);drawChar(pv,look,d,FR[Math.floor(t*6)%4])}
   requestAnimationFrame(loop);
+}
+if(PROJECTOR){
+  // Read-only classroom camera: never publish presence or mark an escape.
+  ESCM.clear();EG=0;inWorld=true;creatorOpen=false;me.esc=1;target=null;camInit=false;
+  $('cr').hidden=true;$('hud').hidden=false;$('act').hidden=true;$('phn').hidden=true;$('snd').hidden=true;$('touchHelpToggle').hidden=true;$('spec').hidden=false;
+  const panel=document.createElement('div');panel.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center';
+  const label=document.createElement('span');label.textContent='OBSERVER · LIVE';label.style.cssText='background:#111827;color:#a5d8ff;padding:8px;border:2px solid #2f6fe4;border-radius:8px;font-weight:bold';
+  const b=document.createElement('button');b.type='button';b.textContent='預覽結局（僅本機）';b.style.cssText='background:#111827;color:#fff;padding:10px;border:2px solid #2f6fe4;border-radius:8px;cursor:pointer';
+  b.onclick=()=>{projectorPreview=!projectorPreview;endShown=false;$('endov').hidden=true;label.textContent=projectorPreview?'OBSERVER · SIMULATION':'OBSERVER · LIVE';b.textContent=projectorPreview?'返回即時觀察':'預覽結局（僅本機）';specLabel()};
+  panel.append(label,b);$('spec').prepend(panel);const mark=document.createElement('p');mark.id='observerEndingLabel';mark.hidden=true;mark.style.cssText='color:#a5d8ff;font-size:16px;font-weight:bold';$('endgo').before(mark);hud();
 }
 requestAnimationFrame(loop);
 {const TRO=new WeakMap();
