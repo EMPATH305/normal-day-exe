@@ -583,11 +583,11 @@ const keys=new Set();
 const KM={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 addEventListener('keydown',e=>{if(creatorOpen||sceneOpen)return;if(KM[e.code]){keys.add(e.code);e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>keys.clear());
+addEventListener('blur',()=>{keys.clear();pressing=false;target=null});
 const toWorld=e=>({x:e.clientX/z+camX,y:e.clientY/z+camY});
 cv.addEventListener('pointerdown',e=>{if(creatorOpen||!inWorld)return;pressing=true;target=toWorld(e);stuck=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(pressing)target=toWorld(e)});
-const up=()=>{pressing=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const up=()=>{pressing=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{up();target=null});cv.addEventListener('lostpointercapture',up);
 
 function spawn(){for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,r=(4.2+Math.random()*.6)*T,x=FX*T+Math.cos(a)*r,y=FY*T+Math.sin(a)*r;if(canStand(x,y)){me.x=x;me.y=y;return}}me.x=33.5*T;me.y=29*T}
 
@@ -1190,7 +1190,7 @@ function say(who,text,opts,cb){
 }
 const dlgOpen=()=>!$('sdlg').hidden||!$('rmod').hidden;
 function chain(lines,end){let i=0;const nx=()=>{if(i>=lines.length)return end&&end();const[w,t]=lines[i++];say(w,t,null,nx)};nx()}
-function modal(html,btns,cls){const m=$('rmod');m.className='rmod '+(cls||'');$('rmc').innerHTML=html;const b=$('rmb');b.innerHTML='';for(const x of btns||[{t:'關閉'}]){const e=document.createElement('button');e.className='sop';e.textContent=x.t;e.onclick=()=>{SFX.click();if(!x.keep)m.hidden=true;x.f&&x.f()};b.append(e)}m.hidden=false}
+function modal(html,btns,cls){keys.clear();target=null;pressing=false;const m=$('rmod');m.className='rmod '+(cls||'');$('rmc').innerHTML=html;const b=$('rmb');b.innerHTML='';for(const x of btns||[{t:'關閉'}]){const e=document.createElement('button');e.className='sop';e.textContent=x.t;e.onclick=()=>{SFX.click();if(!x.keep)m.hidden=true;x.f&&x.f()};b.append(e)}m.hidden=false;$('rmc').scrollTop=0;b.scrollTop=0}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function todoHTML(){return `<div class="ph"><div class="phd">${dayDate()}　☀ 晴 26°C　降雨機率 0%</div><h3>MY LIFE — ${RC.role==='work'?'上班族':'大學生'}</h3><ul>${STG.map((s,i)=>`<li class="${i<RC.stage?'dn':i===RC.stage?'nw':''}"><b>${s.t}</b>${esc(s.n)}</li>`).join('')}</ul><p class="sys">已為您自動規劃最適合的人生。</p><p class="st">效率 100%　準時率 100%</p></div>`}
 function phoneOpen(){modal(todoHTML(),[{t:'關閉'}],'phone')}
@@ -1207,10 +1207,10 @@ const PS=(lk,x,y,s,d,f,hu)=>{g.drawImage(spr(lk,d||0,f||0,hu||0),Math.round(x-8*
 const CI=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 const inR=(p,h)=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h;
 function openScene(id,o){
-  S=Object.assign({id,t:0,mode:null},o||{});held=null;sceneOpen=true;keys.clear();target=null;pressing=false;closeMenus();
+  S=Object.assign({id,t:0,mode:null},o||{});ptr.down=false;held=null;sceneOpen=true;keys.clear();target=null;pressing=false;closeMenus();
   $('scn').hidden=false;document.body.classList.add('insc');$('sdlg').hidden=true;$('ssub').hidden=true;$('ssub').style.opacity=1;$('ssub').style.transition='';SCX[id].enter&&SCX[id].enter(S);invRender();SFX.door();
 }
-function closeScene(){document.body.classList.remove('insc');sceneOpen=false;S=null;held=null;$('scn').hidden=true;$('sdlg').hidden=true;$('rmod').hidden=true;me.y+=6;camInit=false;fade=1}
+function closeScene(){ptr.down=false;document.body.classList.remove('insc');sceneOpen=false;S=null;held=null;$('scn').hidden=true;$('sdlg').hidden=true;$('rmod').hidden=true;me.y+=6;camInit=false;fade=1}
 function warpTo(id,o){if(!S)return;S.warp={t:0,to:id,o};SFX.warp()}
 function sceneTick(dt){
   if(!S)return;S.t+=dt;const D=SCX[S.id];D.tick&&D.tick(S,dt);
@@ -1235,7 +1235,7 @@ scv.addEventListener('pointerdown',e=>{
   if(held){held=null;invRender()}
 });
 scv.addEventListener('pointermove',e=>{const p=scenePt(e);ptr.x=p.x;ptr.y=p.y;if(S&&S.mode&&ptr.down)MODES[S.mode].drag&&MODES[S.mode].drag(S,p)});
-const pup=()=>{ptr.down=false;if(S&&S.mode&&MODES[S.mode].up)MODES[S.mode].up(S)};scv.addEventListener('pointerup',pup);scv.addEventListener('pointercancel',pup);
+const pup=()=>{if(!ptr.down)return;ptr.down=false;if(S&&S.mode&&MODES[S.mode]?.up)MODES[S.mode].up(S)};scv.addEventListener('pointerup',pup);scv.addEventListener('pointercancel',pup);scv.addEventListener('lostpointercapture',pup);addEventListener('blur',()=>{ptr.down=false});
 $('sinv').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!S||dlgOpen())return;const k=b.dataset.k;SFX.click();
   if(k==='card'){held=held===k?null:k;invRender();if(held&&!S.cardSeen){S.cardSeen=1;cardModal()}return}
   if(k==='badge'||k==='blank'){if(held===k){held=null}else{held=k}invRender();if(held===k&&k==='badge'&&!S.badgeSeen){S.badgeSeen=1;badgeCard()}return}
@@ -2048,9 +2048,9 @@ function workRatio(){try{const v=+localStorage.getItem('realcity-ratio');return 
 let joyV=null;
 {const J=$('joy'),K=J.querySelector('i');let jid=null;
  const mv=e=>{const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=r.width/2-14;if(l>m){dx=dx/l*m;dy=dy/l*m}K.style.transform=`translate(${dx}px,${dy}px)`;joyV=l>10?{x:dx/m,y:dy/m}:null};
- J.addEventListener('pointerdown',e=>{jid=e.pointerId;try{J.setPointerCapture(jid)}catch(_){}target=null;mv(e);e.preventDefault()});
+ J.addEventListener('pointerdown',e=>{if(jid!==null||!$('rmod').hidden)return;jid=e.pointerId;try{J.setPointerCapture(jid)}catch(_){}target=null;mv(e);e.preventDefault()});
  J.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e)});
- const end=e=>{if(e.pointerId!==jid)return;jid=null;joyV=null;K.style.transform=''};J.addEventListener('pointerup',end);J.addEventListener('pointercancel',end);}
+ const reset=()=>{jid=null;joyV=null;K.style.transform=''};const end=e=>{if(e.pointerId!==jid)return;reset()};J.addEventListener('pointerup',end);J.addEventListener('pointercancel',end);J.addEventListener('lostpointercapture',end);addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden){reset();keys.clear();pressing=false;target=null}});new MutationObserver(()=>{if(sceneOpen||!$('rmod').hidden)reset()}).observe($('rmod'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(()=>{if(sceneOpen)reset()}).observe($('scn'),{attributes:true,attributeFilter:['hidden']});}
 function joyShow(){$('joy').classList.toggle('on',inWorld&&!creatorOpen&&!sceneOpen&&!me.esc)}
 /* ---------- 主迴圈 ---------- */
 const FR=[1,0,2,0];
@@ -2099,7 +2099,7 @@ function loop(now){
   const blockedByCar=(x,y)=>{const o=hitCar(x,y);return!!o&&o.v<25};
   if(inWorld&&me.ko)koUpdate(dt);
   else if(inWorld&&me.shove)shoveUpdate(dt);
-  else if(inWorld&&!creatorOpen&&!sceneOpen&&!me.esc){
+  else if(inWorld&&!creatorOpen&&!sceneOpen&&!me.esc&&$('rmod').hidden){
     let vx=0,vy=0;for(const k of keys){vx+=KM[k][0];vy+=KM[k][1]}if(joyV){vx+=joyV.x;vy+=joyV.y}
     if(vx||vy)target=null;
     else if(target){const dx=target.x-me.x,dy=target.y-me.y,l=Math.hypot(dx,dy);if(l<4&&!pressing)target=null;else if(l>=4){vx=dx/l;vy=dy/l}}
